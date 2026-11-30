@@ -1,0 +1,96 @@
+=== Neat Checkout ===
+Contributors: asterdino
+Tags: woocommerce, checkout, one page checkout, multi-step checkout, minimal checkout
+Requires at least: 6.4
+Tested up to: 6.9
+Requires PHP: 8.1
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+A clean, distraction-free WooCommerce checkout page with one-page and multi-step layouts.
+
+== Description ==
+
+Neat Checkout replaces the WooCommerce checkout page with a focused, two-column layout like the ones on modern hosted store platforms: your logo at the top, the form on the left, and a compact order summary on the right. On phones, the summary folds into a "Show order summary" bar.
+
+**Lightweight by design**
+
+* One small CSS file and one small JavaScript file. No build step, no frameworks, no external requests and no tracking.
+* WooCommerce's own checkout engine does the work: validation, order processing, coupons, taxes, shipping and payment gateways. Gateways that support the classic checkout keep working.
+* No WooCommerce templates are copied or overridden, so WooCommerce updates do not break the page.
+
+**Features**
+
+* One-page or multi-step (Information › Shipping › Payment) layout.
+* Clean header with your logo centered or on the left, and a cart icon that leads back to the cart.
+* A "?" next to Shipping opens your shipping policy page in a popup (choose the page in settings).
+* Built-in style with clean, light typography, or use your theme's fonts and colors.
+* Floating labels, native country and state selects, and mobile-first layout.
+* "Same as shipping address" billing option.
+* Discount code field in the order summary.
+* Your logo, accent color, button color and pay button text.
+* Fields added by other plugins through the standard WooCommerce filters still show.
+* Optional slide cart: opens when a product is added or the cart icon is clicked, with quantity buttons and remove links.
+* Free shipping progress bar in the slide cart and checkout summary. It reads the minimum amount from your Free shipping method automatically, or uses an amount you set, and can switch the order to free shipping as soon as it qualifies.
+* Cart icon with five icon shapes and four display styles (icon only, count badge, count and total, total). Add it to a menu, show it as a floating button, or use the `[neat_cart_icon]` shortcode.
+* Field controls: show, hide, make optional or required, and relabel first name, last name, company, apartment and phone.
+* Custom fields and notices: text, text area, dropdown and checkbox fields, or a plain notice, placed in the contact, delivery, additional information or payment section. Answers are saved on the order and shown in the admin, emails and the customer's order page.
+
+**Compatibility**
+
+* Uses the classic WooCommerce checkout, so payment gateways that support it work as usual (Stripe, PayPal Payments, WooPayments, Square and others), including express payment buttons and saved cards.
+* WooCommerce Subscriptions: recurring totals, recurring shipping choices and the required account creation are supported.
+* Product Bundles, Composite Products, Product Add-Ons and min/max quantity plugins: their cart item names, data and quantity rules are respected in the summary and slide cart.
+* Checkout field editor plugins: fields they add through the standard filters are shown.
+* Funnel builders (CartFlows, FunnelKit): only the store's main checkout page is replaced, their own checkout pages are left alone.
+* Multi-currency and translation plugins: prices go through the standard WooCommerce functions; the `neatco_free_shipping_threshold` filter can convert a custom free shipping amount.
+* High-Performance Order Storage (HPOS) compatible.
+
+== Installation ==
+
+1. Install and activate WooCommerce.
+2. Upload the `neat-checkout` folder to `/wp-content/plugins/`, or install it from the Plugins screen.
+3. Activate Neat Checkout.
+4. Go to WooCommerce › Settings › Checkout Style to choose the layout and style.
+
+For the widest payment gateway support, the checkout page should contain the `[woocommerce_checkout]` shortcode rather than the Checkout block.
+
+== Frequently Asked Questions ==
+
+= Does it work with my payment gateway? =
+
+Neat Checkout uses the classic WooCommerce checkout, so any gateway that supports the classic (shortcode) checkout works.
+
+= Where are the phone and company fields set? =
+
+In Appearance › Customize › WooCommerce › Checkout. Neat Checkout follows those settings.
+
+= Can I turn it off without deactivating? =
+
+Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.
+
+== Developer hooks ==
+
+* `neatco_enabled_for_request` (bool): return false to use the normal checkout for a request.
+* `neatco_native_selects` (bool): return false to keep select2 on country and state fields.
+* `neatco_dequeue_asset` (bool, $handle, $type): keep or remove a style or script on the checkout page.
+* `neatco_footer_links` (array): links shown under the form.
+* `neatco_drawer_enabled_for_request` (bool): return false to hide the slide cart on a page.
+* `neatco_drawer_qty_rules` (array, $cart_item, $key): quantity rules for a slide cart line.
+* `neatco_free_shipping_threshold` (array|null, $mode): change or remove the free shipping amount.
+* JavaScript: `NeatDrawer.open()` and `NeatDrawer.close()`; events `neat_drawer_opened` and `neat_drawer_closed` on `document.body`.
+
+== Screenshots ==
+
+1. One-page checkout with a centered logo header, free shipping progress bar and a custom notice.
+2. Shipping method, "same as shipping" billing choice and payment methods.
+3. Multi-step checkout: breadcrumbs and the Contact / Ship to review box.
+4. Mobile layout with the collapsible order summary.
+5. Slide cart with quantity buttons and the free shipping bar.
+6. Theme style: the checkout uses your theme's fonts and colors.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.

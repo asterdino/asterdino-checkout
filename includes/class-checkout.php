@@ -1,0 +1,440 @@
+<?php
+/**
+ * Takes over the checkout page and wires it to WooCommerce's classic checkout engine.
+ *
+ * @package NeatCheckout
+ */
+
+namespace NeatCheckout;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Checkout page controller.
+ *
+ * Only public WooCommerce hooks and functions are used. No WooCommerce template is
+ * copied or overridden, and WooCommerce's own checkout.js still handles validation,
+ * AJAX updates, order submission and payment gateways.
+ */
+final class Checkout {
+
+	/**
+	 * Cached result of is_ours() for AJAX requests.
+	 *
+	 * @var bool|null
+	 */
+	private static ?bool $ajax_ours = null;
+
+	/**
+	 * Register hooks.
+	 */
+	public static function init(): void {
+		add_filter( 'template_include', array( __CLASS__, 'template' ), 99 );
+		add_action( 'template_redirect', array( __CLASS__, 'adjust_core_hooks' ), 20 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 20 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'dequeue_assets' ), 9999 );
+		add_action( 'wp_print_styles', array( __CLASS__, 'dequeue_assets' ), 1 );
+		add_action( 'wp_print_footer_scripts', array( __CLASS__, 'dequeue_assets' ), 1 );
+
+		add_filter( 'woocommerce_update_order_review_fragments', array( __CLASS__, 'fragments' ) );
+		add_filter( 'woocommerce_checkout_posted_data', array( __CLASS__, 'posted_data' ) );
+		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'button_text' ), 20 );
+		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'order_notes' ) );
+		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
+	}
+
+	/**
+	 * Whether the current front-end request is the checkout page we render.
+	 */
+	public static function is_page(): bool {
+		if ( is_admin() || ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+			return false;
+		}
+		// Only the store's real checkout page: funnel builders (CartFlows, FunnelKit…)
+		// mark their own pages as checkout pages and must keep their own design.
+		$page_id = wc_get_page_id( 'checkout' );
+		if ( $page_id <= 0 || ! is_page( $page_id ) ) {
+			return false;
+		}
+		if ( is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) ) {
+			return false;
+		}
+		return (bool) apply_filters( 'neatco_enabled_for_request', true );
+	}
+
+	/**
+	 * Whether the current request (page view or checkout AJAX) comes from our page.
+	 */
+	public static function is_ours(): bool {
+		if ( ! wp_doing_ajax() ) {
+			return self::is_page() || ! empty( $_POST['neatco'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only flag; WooCommerce verifies its own nonces.
+		}
+
+		if ( null === self::$ajax_ours ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Read-only flag; WooCommerce verifies its own nonces.
+			$ours = ! empty( $_POST['neatco'] );
+			if ( ! $ours && isset( $_POST['post_data'] ) && is_string( $_POST['post_data'] ) ) {
+				parse_str( wp_unslash( $_POST['post_data'] ), $posted ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only checked for a flag.
+				$ours = ! empty( $posted['neatco'] );
+			}
+			// phpcs:enable
+			self::$ajax_ours = $ours;
+		}
+		return self::$ajax_ours;
+	}
+
+	/**
+	 * Use our standalone template on the checkout page.
+	 *
+	 * @param string $template Template path.
+	 * @return string
+	 */
+	public static function template( $template ) {
+		if ( ! self::is_page() || ! WC()->cart || WC()->cart->is_empty() ) {
+			return $template;
+		}
+		return NEATCO_DIR . 'templates/checkout.php';
+	}
+
+	/**
+	 * Remove core output we replace with our own markup.
+	 */
+	public static function adjust_core_hooks(): void {
+		if ( ! self::is_page() ) {
+			return;
+		}
+		// Login and coupon are shown in our own places.
+		remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10 );
+		remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_form', 10 );
+		// The order summary lives in the side column and payment is rendered by us.
+		remove_action( 'woocommerce_checkout_order_review', 'woocommerce_order_review', 10 );
+		remove_action( 'woocommerce_checkout_order_review', 'woocommerce_checkout_payment', 20 );
+	}
+
+	/**
+	 * Data shared by the templates.
+	 *
+	 * @return array
+	 */
+	public static function context(): array {
+		$cart         = WC()->cart;
+		$ship_methods = $cart->needs_shipping();
+
+		$steps = array( 'information' => __( 'Information', 'neat-checkout' ) );
+		if ( $ship_methods ) {
+			$steps['shipping'] = __( 'Shipping', 'neat-checkout' );
+		}
+		$steps['payment'] = __( 'Payment', 'neat-checkout' );
+
+		return array(
+			'checkout'     => WC()->checkout(),
+			'layout'       => Options::layout(),
+			'multi'        => 'multi_step' === Options::layout(),
+			'ship_address' => $cart->needs_shipping_address(),
+			'ship_methods' => $ship_methods,
+			'steps'        => $steps,
+		);
+	}
+
+	/**
+	 * Enqueue our assets and the WooCommerce scripts the classic checkout needs.
+	 */
+	public static function assets(): void {
+		if ( ! self::is_page() || ! WC()->cart || WC()->cart->is_empty() ) {
+			return;
+		}
+
+		wp_enqueue_style( 'neat-checkout', NEATCO_URL . 'assets/css/checkout.css', array(), self::asset_version( 'assets/css/checkout.css' ) );
+		wp_add_inline_style( 'neat-checkout', Style::inline_css() );
+
+		foreach ( array( 'wc-checkout', 'wc-country-select', 'wc-address-i18n' ) as $handle ) {
+			if ( wp_script_is( $handle, 'registered' ) ) {
+				wp_enqueue_script( $handle );
+			}
+		}
+
+		wp_enqueue_script( 'neat-checkout', NEATCO_URL . 'assets/js/checkout.js', array( 'jquery', 'wc-checkout' ), self::asset_version( 'assets/js/checkout.js' ), true );
+
+		$ctx = self::context();
+		wp_localize_script(
+			'neat-checkout',
+			'neatCheckout',
+			array(
+				'steps'       => array_keys( $ctx['steps'] ),
+				'shipAddress' => $ctx['ship_address'],
+				'textFromBody' => Style::text_from_body(),
+				'loginTitle'   => __( 'Log in to your account', 'neat-checkout' ),
+				'loginClose'   => __( 'Close login', 'neat-checkout' ),
+				'loginGuest'   => __( 'Continue as guest', 'neat-checkout' ),
+				'guestAllowed' => ! WC()->checkout()->is_registration_required(),
+			)
+		);
+	}
+
+	/**
+	 * Asset version: plugin version plus file time, so edited files are never served stale.
+	 *
+	 * @param string $path Path relative to the plugin folder.
+	 */
+	public static function asset_version( string $path ): string {
+		$time = @filemtime( NEATCO_DIR . $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file just means no suffix.
+		return $time ? NEATCO_VERSION . '.' . $time : NEATCO_VERSION;
+	}
+
+	/**
+	 * Remove theme and WooCommerce front-end styles we replace. Runs several times
+	 * so late-enqueued assets are caught too.
+	 */
+	public static function dequeue_assets(): void {
+		if ( ! self::is_page() ) {
+			return;
+		}
+
+		$builtin    = 'builtin' === Options::style();
+		$theme_uris = array_unique( array( get_template_directory_uri(), get_stylesheet_directory_uri() ) );
+
+		// Native selects (country/state) look cleaner and are lighter than select2.
+		if ( apply_filters( 'neatco_native_selects', true ) ) {
+			wp_dequeue_script( 'selectWoo' );
+			wp_dequeue_style( 'select2' );
+		}
+
+		$styles = wp_styles();
+		foreach ( (array) $styles->queue as $handle ) {
+			$src    = isset( $styles->registered[ $handle ] ) ? (string) $styles->registered[ $handle ]->src : '';
+			$remove = in_array( $handle, array( 'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-blocktheme' ), true );
+
+			if ( ! $remove && $builtin ) {
+				$remove = in_array( $handle, array( 'global-styles', 'classic-theme-styles', 'wp-block-library', 'wp-block-library-theme', 'core-block-supports' ), true )
+					|| self::is_theme_src( $src, $theme_uris )
+					|| str_contains( $src, 'fonts.googleapis.com' );
+			}
+
+			if ( apply_filters( 'neatco_dequeue_asset', $remove, $handle, 'style' ) ) {
+				wp_dequeue_style( $handle );
+			}
+		}
+
+		// Theme scripts expect theme markup (menus, headers) that is not on this page.
+		$scripts = wp_scripts();
+		foreach ( (array) $scripts->queue as $handle ) {
+			$src    = isset( $scripts->registered[ $handle ] ) ? (string) $scripts->registered[ $handle ]->src : '';
+			$remove = self::is_theme_src( $src, $theme_uris );
+			if ( apply_filters( 'neatco_dequeue_asset', $remove, $handle, 'script' ) ) {
+				wp_dequeue_script( $handle );
+			}
+		}
+	}
+
+	/**
+	 * Whether an asset URL belongs to the active theme.
+	 *
+	 * @param string   $src  Asset URL.
+	 * @param string[] $uris Theme URLs.
+	 */
+	private static function is_theme_src( string $src, array $uris ): bool {
+		if ( '' === $src ) {
+			return false;
+		}
+		foreach ( $uris as $uri ) {
+			if ( '' !== $uri && str_starts_with( $src, $uri ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Add our fragments to the order review AJAX response.
+	 *
+	 * @param array $fragments Fragments keyed by CSS selector.
+	 * @return array
+	 */
+	public static function fragments( $fragments ) {
+		if ( ! self::is_ours() ) {
+			return $fragments;
+		}
+		$fragments['.neat-summary-items']    = self::capture( 'summary-items' );
+		$fragments['.neat-summary-totals']   = self::capture( 'summary-totals' );
+		$fragments['.neat-shipping-methods'] = self::capture( 'shipping-methods' );
+		$fragments['.neat-toggle-total']     = '<span class="neat-toggle-total">' . wp_kses_post( WC()->cart->get_total() ) . '</span>';
+		$fragments['.neat-fsb-wrap']         = self::capture( 'checkout-fsb' );
+		return $fragments;
+	}
+
+	/**
+	 * Copy the shipping address into billing when "Same as shipping address" is chosen.
+	 * Runs before WooCommerce validates the posted data.
+	 *
+	 * @param array $data Posted checkout data.
+	 * @return array
+	 */
+	public static function posted_data( $data ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce before this filter runs.
+		if ( empty( $_POST['neatco'] ) || ! WC()->cart || ! WC()->cart->needs_shipping_address() ) {
+			return $data;
+		}
+		$same = ! isset( $_POST['neatco_billing_same'] ) || '0' !== wc_clean( wp_unslash( $_POST['neatco_billing_same'] ) );
+		// phpcs:enable
+		if ( ! $same ) {
+			return $data;
+		}
+
+		foreach ( $data as $key => $value ) {
+			if ( str_starts_with( (string) $key, 'shipping_' ) ) {
+				$billing_key = 'billing_' . substr( $key, 9 );
+				if ( array_key_exists( $billing_key, $data ) ) {
+					$data[ $billing_key ] = $value;
+				}
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * Place order button text.
+	 *
+	 * @param string $text Button text.
+	 * @return string
+	 */
+	public static function button_text( $text ) {
+		if ( ! self::is_ours() ) {
+			return $text;
+		}
+		$custom = trim( (string) Options::get( 'button_label' ) );
+		if ( '' !== $custom ) {
+			return $custom;
+		}
+		return ( WC()->cart && WC()->cart->needs_payment() ) ? __( 'Pay now', 'neat-checkout' ) : __( 'Complete order', 'neat-checkout' );
+	}
+
+	/**
+	 * Show or hide the order notes field.
+	 *
+	 * @param bool $enabled Current state.
+	 * @return bool
+	 */
+	public static function order_notes( $enabled ) {
+		return 'yes' === Options::get( 'order_notes' ) ? (bool) $enabled : false;
+	}
+
+	/**
+	 * Body classes.
+	 *
+	 * @param array $classes Classes.
+	 * @return array
+	 */
+	public static function body_class( $classes ) {
+		if ( self::is_page() ) {
+			$classes[] = 'neat-checkout-page';
+			$classes[] = 'neat-style-' . Options::style();
+		}
+		return $classes;
+	}
+
+	/**
+	 * Price HTML for a shipping rate (tax display follows the store settings).
+	 *
+	 * @param \WC_Shipping_Rate $rate Rate.
+	 */
+	public static function rate_price( $rate ): string {
+		$cost = (float) $rate->get_cost();
+		$tax  = (float) $rate->get_shipping_tax();
+
+		if ( $cost <= 0 ) {
+			return '<span class="neat-free">' . esc_html__( 'Free', 'neat-checkout' ) . '</span>';
+		}
+
+		if ( WC()->cart->display_prices_including_tax() ) {
+			$html = wc_price( $cost + $tax );
+			if ( $tax > 0 && ! wc_prices_include_tax() ) {
+				$html .= ' <small class="tax_label">' . esc_html( WC()->countries->inc_tax_or_vat() ) . '</small>';
+			}
+		} else {
+			$html = wc_price( $cost );
+			if ( $tax > 0 && wc_prices_include_tax() ) {
+				$html .= ' <small class="tax_label">' . esc_html( WC()->countries->ex_tax_or_vat() ) . '</small>';
+			}
+		}
+		return $html;
+	}
+
+	/**
+	 * Page shown in the shipping info popup, or null when the popup is off or no
+	 * matching page exists.
+	 */
+	public static function shipping_info_page(): ?\WP_Post {
+		static $page = false;
+		if ( false !== $page ) {
+			return $page;
+		}
+		$page    = null;
+		$setting = (string) Options::get( 'shipping_info' );
+
+		if ( 'none' === $setting ) {
+			return $page;
+		}
+		if ( ctype_digit( $setting ) ) {
+			$post = get_post( (int) $setting );
+		} else {
+			$post = null;
+			foreach ( array( 'shipping', 'shipping-policy', 'shipping-information', 'shipping-info', 'delivery', 'delivery-information', 'shipping-and-delivery' ) as $slug ) {
+				$post = get_page_by_path( $slug );
+				if ( $post ) {
+					break;
+				}
+			}
+		}
+		if ( $post instanceof \WP_Post && 'page' === $post->post_type && 'publish' === $post->post_status && '' === $post->post_password ) {
+			$page = $post;
+		}
+		return $page;
+	}
+
+	/**
+	 * Logo markup.
+	 */
+	public static function logo_html(): string {
+		$name = get_bloginfo( 'name' );
+		$url  = trim( (string) Options::get( 'logo_url' ) );
+
+		if ( '' !== $url ) {
+			return '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( $name ) . '">';
+		}
+
+		$logo_id = (int) get_theme_mod( 'custom_logo' );
+		if ( $logo_id ) {
+			$img = wp_get_attachment_image( $logo_id, 'medium', false, array( 'alt' => $name ) );
+			if ( $img ) {
+				return $img;
+			}
+		}
+
+		return '<span class="neat-logo-text">' . esc_html( $name ) . '</span>';
+	}
+
+	/**
+	 * Include a template part. Variables in $args are available as $args inside the part.
+	 *
+	 * @param string $name Part name.
+	 * @param array  $args Data.
+	 */
+	public static function part( string $name, array $args = array() ): void {
+		$file = NEATCO_DIR . 'templates/parts/' . sanitize_file_name( $name ) . '.php';
+		if ( is_readable( $file ) ) {
+			include $file;
+		}
+	}
+
+	/**
+	 * Render a template part to a string.
+	 *
+	 * @param string $name Part name.
+	 * @param array  $args Data.
+	 */
+	public static function capture( string $name, array $args = array() ): string {
+		ob_start();
+		self::part( $name, $args );
+		return (string) ob_get_clean();
+	}
+}

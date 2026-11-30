@@ -1,0 +1,12 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Dependencies and builds (none are needed, but keep them out if added)
+node_modules/
+vendor/
+*.zip

@@ -42,6 +42,7 @@ final class Checkout {
 		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'order_notes' ) );
 		add_filter( 'woocommerce_get_terms_and_conditions_checkbox_text', array( __CLASS__, 'terms_checkbox_text' ) );
 		add_filter( 'woocommerce_default_address_fields', array( __CLASS__, 'country_first' ), 1100 );
+		add_filter( 'wc_get_template', array( __CLASS__, 'block_core_address_forms' ), 1000, 2 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 	}
 
@@ -338,6 +339,24 @@ final class Checkout {
 	 */
 	private static function hide_terms(): bool {
 		return 'show' !== Options::get( 'terms_checkbox' ) && self::is_ours();
+	}
+
+	/**
+	 * Never print WooCommerce's classic billing/shipping form templates on our
+	 * checkout, whichever hook or plugin tries to (some plugins move the shipping
+	 * form onto woocommerce_checkout_billing). Neat Checkout renders these fields
+	 * itself; a second copy would duplicate inputs such as shipping_city, and the
+	 * hidden copy's values would win when the order is posted.
+	 *
+	 * @param string $template      Located template path.
+	 * @param string $template_name Template name, e.g. checkout/form-shipping.php.
+	 * @return string
+	 */
+	public static function block_core_address_forms( $template, $template_name ) {
+		if ( in_array( $template_name, array( 'checkout/form-billing.php', 'checkout/form-shipping.php' ), true ) && self::is_page() ) {
+			return NEATCO_DIR . 'templates/empty.php';
+		}
+		return $template;
 	}
 
 	/**

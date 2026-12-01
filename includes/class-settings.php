@@ -159,6 +159,17 @@ class Settings extends \WC_Settings_Page {
 				'placeholder' => __( 'Pay now', 'neat-checkout' ),
 			),
 			array(
+				'title'   => __( 'Terms checkbox', 'neat-checkout' ),
+				'desc'    => __( 'Only applies when a Terms and conditions page is set in WooCommerce › Settings › Advanced. Check the rules where you sell: some regions require customers to tick the box themselves.', 'neat-checkout' ),
+				'id'      => $p . 'terms_checkbox',
+				'type'    => 'radio',
+				'default' => $d['terms_checkbox'],
+				'options' => array(
+					'hide' => __( 'Hide it: placing the order counts as accepting the terms', 'neat-checkout' ),
+					'show' => __( 'Show it: customers must tick “I have read and agree…”', 'neat-checkout' ),
+				),
+			),
+			array(
 				'title'    => __( 'Shipping info popup', 'neat-checkout' ),
 				'desc'     => __( 'Page shown when the customer clicks the ? next to Shipping in the order summary.', 'neat-checkout' ),
 				'id'       => $p . 'shipping_info',

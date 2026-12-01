@@ -81,6 +81,7 @@ do_action( 'woocommerce_checkout_before_customer_details' );
 			<input id="ship-to-different-address-checkbox" type="checkbox" name="ship_to_different_address" value="1" checked tabindex="-1" aria-hidden="true">
 		</span>
 		<?php do_action( 'woocommerce_after_checkout_shipping_form', $checkout ); ?>
+		<?php do_action( 'woocommerce_checkout_shipping' ); // Core form callback removed; extras from other plugins still show. ?>
 	<?php else : ?>
 		<?php do_action( 'woocommerce_before_checkout_billing_form', $checkout ); ?>
 		<div class="woocommerce-billing-fields">
@@ -89,6 +90,8 @@ do_action( 'woocommerce_checkout_before_customer_details' );
 			</div>
 		</div>
 		<?php do_action( 'woocommerce_after_checkout_billing_form', $checkout ); ?>
+		<?php do_action( 'woocommerce_checkout_billing' ); // Core form callback removed; extras from other plugins still show. ?>
+		<?php do_action( 'woocommerce_checkout_shipping' ); ?>
 	<?php endif; ?>
 	<?php Field_Editor::render_section( 'delivery' ); ?>
 </section>

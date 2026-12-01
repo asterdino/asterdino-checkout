@@ -43,6 +43,7 @@ if ( $args['ship_address'] ) :
 			<?php endif; ?>
 		</div>
 		<?php do_action( 'woocommerce_after_checkout_billing_form', $checkout ); ?>
+		<?php do_action( 'woocommerce_checkout_billing' ); // Core form callback removed; extras from other plugins still show. ?>
 	</section>
 <?php endif; ?>
 

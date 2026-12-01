@@ -116,6 +116,7 @@ All settings live under **WooCommerce › Settings › Checkout Style**, in thre
 | Cart icon in header | Shows a cart link on the right of the header. |
 | Accent / Button color | Links, focus rings, selected options and buttons. |
 | Pay button text | Defaults to "Pay now" ("Complete order" when no payment is needed). |
+| Terms checkbox | **Hide** (default): placing the order counts as accepting the terms, and the order is recorded as accepted. **Show**: WooCommerce's "I have read and agree…" checkbox. Check the rules where you sell. |
 | Shipping info popup | Automatic (finds a page called *Shipping* / *Shipping policy*), a specific page, or off. |
 
 ### Fields
@@ -172,6 +173,23 @@ Not supported: gateways or extensions that only work with the **block-based** Ch
 ---
 
 ## Developer reference
+
+### WooCommerce hooks keep working
+
+Order processing is WooCommerce's own, so every processing hook runs as usual: `woocommerce_checkout_fields`, `woocommerce_checkout_process`, `woocommerce_after_checkout_validation`, `woocommerce_checkout_posted_data`, `woocommerce_checkout_create_order`, `woocommerce_checkout_order_processed`, `woocommerce_checkout_update_order_meta`, payment gateway hooks, and so on.
+
+The checkout page also fires the standard output hooks, so things other plugins print still appear:
+
+| Area | Hooks |
+|---|---|
+| Around the form | `woocommerce_before_checkout_form`, `woocommerce_after_checkout_form` |
+| Customer details | `woocommerce_checkout_before_customer_details`, `woocommerce_checkout_billing`, `woocommerce_checkout_shipping`, `woocommerce_before_checkout_billing_form`, `woocommerce_after_checkout_billing_form`, `woocommerce_before_checkout_shipping_form`, `woocommerce_after_checkout_shipping_form`, `woocommerce_before_checkout_registration_form`, `woocommerce_after_checkout_registration_form`, `woocommerce_before_order_notes`, `woocommerce_after_order_notes`, `woocommerce_checkout_after_customer_details` |
+| Shipping | `woocommerce_after_shipping_rate` |
+| Payment | `woocommerce_checkout_before_order_review_heading`, `woocommerce_checkout_before_order_review`, `woocommerce_checkout_order_review`, `woocommerce_review_order_before_payment`, `woocommerce_review_order_after_payment`, `woocommerce_review_order_before_submit`, `woocommerce_review_order_after_submit`, `woocommerce_checkout_before_terms_and_conditions`, `woocommerce_checkout_terms_and_conditions`, `woocommerce_checkout_after_terms_and_conditions`, `woocommerce_checkout_after_order_review` |
+| Order summary (table rows) | `woocommerce_review_order_before_cart_contents`, `woocommerce_review_order_after_cart_contents`, `woocommerce_review_order_before_shipping`, `woocommerce_review_order_after_shipping`, `woocommerce_review_order_before_order_total`, `woocommerce_review_order_after_order_total` |
+| Cart item filters | `woocommerce_cart_item_name`, `woocommerce_cart_item_thumbnail`, `woocommerce_cart_item_subtotal`, `woocommerce_cart_item_class`, `woocommerce_checkout_cart_item_visible`, … |
+
+Not used: WooCommerce **template overrides** in a theme (`checkout/form-checkout.php`, `checkout/review-order.php`, `checkout/form-billing.php`, `checkout/form-shipping.php`) — Neat Checkout renders its own layout. Code placed only in such overrides needs to move to the hooks above. The payment box (`checkout/payment.php`) and terms templates are still WooCommerce's.
 
 ### PHP filters
 

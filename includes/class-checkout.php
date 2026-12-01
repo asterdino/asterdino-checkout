@@ -40,6 +40,7 @@ final class Checkout {
 		add_filter( 'woocommerce_checkout_posted_data', array( __CLASS__, 'posted_data' ) );
 		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'button_text' ), 20 );
 		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'order_notes' ) );
+		add_filter( 'woocommerce_get_terms_and_conditions_checkbox_text', array( __CLASS__, 'terms_checkbox_text' ) );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 	}
 
@@ -109,6 +110,11 @@ final class Checkout {
 		// The order summary lives in the side column and payment is rendered by us.
 		remove_action( 'woocommerce_checkout_order_review', 'woocommerce_order_review', 10 );
 		remove_action( 'woocommerce_checkout_order_review', 'woocommerce_checkout_payment', 20 );
+		// We render the address forms ourselves, but still fire these hooks so
+		// anything other plugins attach to them shows up.
+		$checkout = WC()->checkout();
+		remove_action( 'woocommerce_checkout_billing', array( $checkout, 'checkout_form_billing' ) );
+		remove_action( 'woocommerce_checkout_shipping', array( $checkout, 'checkout_form_shipping' ) );
 	}
 
 	/**
@@ -270,6 +276,11 @@ final class Checkout {
 	 * @return array
 	 */
 	public static function posted_data( $data ) {
+		// Terms hidden: mark them accepted, so plugins reading $data['terms'] see a yes.
+		if ( ! empty( $_POST['neatco'] ) && self::hide_terms() && wc_terms_and_conditions_page_id() ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by WooCommerce.
+			$data['terms'] = 1;
+		}
+
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce before this filter runs.
 		if ( empty( $_POST['neatco'] ) || ! WC()->cart || ! WC()->cart->needs_shipping_address() ) {
 			return $data;
@@ -306,6 +317,26 @@ final class Checkout {
 			return $custom;
 		}
 		return ( WC()->cart && WC()->cart->needs_payment() ) ? __( 'Pay now', 'neat-checkout' ) : __( 'Complete order', 'neat-checkout' );
+	}
+
+	/**
+	 * Hide only the terms checkbox. With an empty checkbox text WooCommerce neither
+	 * prints nor requires the checkbox, while the privacy text and the
+	 * woocommerce_checkout_*_terms_and_conditions hooks other plugins use still run.
+	 * posted_data() records the acceptance.
+	 *
+	 * @param string $text Checkbox text.
+	 * @return string
+	 */
+	public static function terms_checkbox_text( $text ) {
+		return self::hide_terms() ? '' : $text;
+	}
+
+	/**
+	 * Whether the terms checkbox is hidden (and accepted automatically) here.
+	 */
+	private static function hide_terms(): bool {
+		return 'show' !== Options::get( 'terms_checkbox' ) && self::is_ours();
 	}
 
 	/**

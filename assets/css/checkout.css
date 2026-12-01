@@ -13,13 +13,15 @@
 	--neat-bg: #fff;
 	--neat-field-bg: #fff;
 	--neat-border: #dedede;
-	--neat-summary-bg: #f5f5f5;
+	--neat-summary-bg: #F5F5F5;
 	--neat-accent: #1773b0;
 	--neat-button: #1773b0;
 	--neat-button-text: #fff;
 	--neat-error: #d72c0d;
-	--neat-radius: 5px;
-	--neat-field-h: 48px;
+	/* One radius for fields, option boxes, notices and buttons. */
+	--neat-radius: 12px;
+	--neat-field-radius: var(--neat-radius);
+	--neat-field-h: 52px;
 	--neat-logo-width: 140px;
 
 	min-height: 100vh;
@@ -101,15 +103,19 @@
 .neat-toggle-total { color: var(--neat-text); font-size: 1.21em; font-weight: 600; }
 
 @media (min-width: 1000px) {
+	/* Like Shopify: the split sits 50px right of center (half of 576px − 476px),
+	   so the form and the summary together are centered on the page. */
+	.neat-checkout { --neat-split: calc(50% + 50px); }
 	.neat-grid {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, var(--neat-split)) minmax(0, 1fr);
 		grid-template-areas: "main aside";
 		min-height: calc(100vh - var(--neat-topbar-h, 80px));
 	}
-	.neat-main { justify-self: end; width: 100%; max-width: 636px; padding: 38px 38px 38px; }
+	/* Form 500px and summary 400px of content, plus 38px padding on each side. */
+	.neat-main { justify-self: end; width: 100%; max-width: calc(500px + 76px); padding: 38px; }
 	.neat-toggle { display: none; }
-	.neat-aside { display: block; border-bottom: 0; border-left: 1px solid var(--neat-border); }
-	.neat-aside-inner { position: sticky; top: 0; max-width: 516px; padding: 38px; }
+	.neat-aside { display: block; border-bottom: 0; }
+	.neat-aside-inner { position: sticky; top: 0; max-width: calc(400px + 76px); padding: 38px; }
 }
 
 /* ---------- Header ---------- */
@@ -126,9 +132,9 @@
 
 /* On wide screens the header lines up with the two content columns. */
 @media (min-width: 1000px) {
-	.neat-topbar-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 80px; padding: 0; }
-	.neat-topbar-l { justify-self: end; width: 100%; max-width: 636px; padding: 16px 38px; }
-	.neat-topbar-r { justify-self: start; width: 100%; max-width: 516px; margin-left: 0; padding: 16px 38px; }
+	.neat-topbar-in { display: grid; grid-template-columns: minmax(0, var(--neat-split)) minmax(0, 1fr); min-height: 80px; padding: 0; }
+	.neat-topbar-l { justify-self: end; width: 100%; max-width: calc(500px + 76px); padding: 16px 38px; }
+	.neat-topbar-r { justify-self: start; width: 100%; max-width: calc(400px + 76px); margin-left: 0; padding: 16px 38px; }
 	.neat-topbar-cart { margin-right: 0; }
 }
 
@@ -190,14 +196,17 @@
 	color: var(--neat-text);
 	background-color: var(--neat-field-bg);
 	border: 1px solid var(--neat-border);
-	border-radius: var(--neat-radius);
+	border-radius: var(--neat-field-radius);
 	box-shadow: none;
 	outline: 0;
 	-webkit-appearance: none;
 	appearance: none;
 	transition: border-color .15s ease, box-shadow .15s ease;
 }
-.neat-checkout textarea { height: auto; min-height: 96px; padding: 14px 12px; resize: vertical; }
+/* Text areas also carry the input-text class; keep their own padding so the
+   caret lines up with the label/placeholder. */
+.neat-checkout textarea,
+.neat-checkout textarea.input-text { height: auto; min-height: 96px; padding: 14px 12px; line-height: 1.3; resize: vertical; }
 .neat-checkout select {
 	padding-right: 36px;
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23707070' stroke-width='1.5' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
@@ -235,19 +244,23 @@
 	white-space: nowrap;
 	text-overflow: ellipsis;
 	pointer-events: none;
-	transition: top .15s ease, font-size .15s ease, line-height .15s ease;
 }
-.neat-checkout .neat-float.neat-filled label,
-.neat-checkout .neat-float:focus-within label,
-.neat-checkout .neat-float:has(select) label { top: 7px; font-size: .857em; line-height: 1.2; }
+/* Empty fields: the label stays put as the placeholder, even while focused.
+   Once the customer types, it appears small at the top with a subtle fade-in. */
+.neat-checkout .neat-float.neat-filled label { top: 8px; font-size: .857em; line-height: 1.2; }
+.neat-checkout .neat-float.neat-label-anim label { animation: neat-label-in .2s ease-out; }
 .neat-checkout .neat-float.neat-filled .input-text,
-.neat-checkout .neat-float:focus-within .input-text,
-.neat-checkout .neat-float select { padding-top: 16px; }
-.neat-checkout .neat-float:not(.neat-filled):not(:focus-within) ::placeholder { color: transparent; }
+.neat-checkout .neat-float.neat-filled select { padding-top: 18px; }
+/* Dropdown with nothing chosen yet: the label is the placeholder; hide "Select an option…". */
+.neat-checkout .neat-float:not(.neat-filled) select { color: transparent; }
+.neat-checkout .neat-float select option { color: var(--neat-text); }
+.neat-checkout .neat-float.neat-label-anim .input-text { transition: border-color .15s ease, box-shadow .15s ease, padding .15s ease; }
+.neat-checkout .neat-float ::placeholder { color: transparent; }
 .neat-checkout .neat-float:has(textarea) label { top: 14px; line-height: 1.3; }
-.neat-checkout .neat-float.neat-filled:has(textarea) label,
-.neat-checkout .neat-float:focus-within:has(textarea) label { top: 6px; }
-.neat-checkout .neat-float textarea { padding-top: 22px; }
+.neat-checkout .neat-float.neat-filled:has(textarea) label { top: 6px; }
+.neat-checkout .neat-float.neat-filled textarea,
+.neat-checkout .neat-float.neat-filled textarea.input-text { padding-top: 24px; }
+@keyframes neat-label-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 @keyframes neat-autofill { from { opacity: 1; } to { opacity: 1; } }
 .neat-checkout input:-webkit-autofill { animation: neat-autofill 1ms; }
@@ -623,7 +636,10 @@
 	background: #666;
 	border-radius: 11px;
 }
-.neat-item-name { padding-right: 12px !important; font-weight: 500; }
+/* Same type as the Subtotal / Shipping rows. */
+.neat-item-name,
+.neat-item-price { font-size: 1em; font-weight: 400; line-height: 1.5; color: var(--neat-text); }
+.neat-item-name { padding-right: 12px !important; }
 .neat-item-title { display: block; }
 .neat-item-name dl.variation { margin: 2px 0 0; font-size: .857em; font-weight: 400; color: var(--neat-muted); }
 .neat-item-name dl.variation dt,
@@ -651,8 +667,20 @@
 @keyframes neat-fsb-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
 .neat-coupon { margin: 0 0 20px; }
-.neat-coupon-row { display: flex; align-items: stretch; gap: 10px; }
-.neat-coupon-row .form-row { flex: 1; }
+/* One field with the Apply button sitting inside it on the right. */
+.neat-coupon-row { position: relative; }
+.neat-checkout .neat-coupon-row .input-text { padding-right: 96px; }
+.neat-checkout .neat-coupon-row .neat-btn-secondary {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	bottom: 6px;
+	z-index: 2;
+	height: auto;
+	padding: 0 14px;
+	font-size: .93em;
+	border-radius: calc(var(--neat-field-radius) - 4px);
+}
 .neat-coupon.is-loading { opacity: .6; pointer-events: none; }
 .neat-coupon-notices:not(:empty) { margin-top: 10px; }
 .neat-coupon-notices > * { margin-bottom: 0 !important; }

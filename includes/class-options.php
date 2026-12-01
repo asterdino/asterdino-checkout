@@ -31,6 +31,7 @@ final class Options {
 			'accent'       => '#1773b0',
 			'button_color' => '#1773b0',
 			'button_label' => '',
+			'terms_checkbox' => 'hide', // hide: accepted automatically; show: WooCommerce default.
 			'order_notes'  => 'no',
 			// Header.
 			'logo_position'      => 'center',

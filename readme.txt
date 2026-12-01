@@ -66,6 +66,14 @@ Neat Checkout uses the classic WooCommerce checkout, so any gateway that support
 
 In Appearance › Customize › WooCommerce › Checkout. Neat Checkout follows those settings.
 
+= Do other plugins that use WooCommerce checkout hooks still work? =
+
+Yes. Orders are processed by WooCommerce itself, and the page fires the standard checkout hooks (fields, validation, order creation, payment and order review hooks). Only WooCommerce template overrides in a theme for the checkout form and order review are not used.
+
+= Can I hide the terms and conditions checkbox? =
+
+Yes, it is hidden by default when a terms page is set: placing the order counts as accepting the terms. Switch it back on in the settings if the rules where you sell require customers to tick it.
+
 = Can I turn it off without deactivating? =
 
 Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.

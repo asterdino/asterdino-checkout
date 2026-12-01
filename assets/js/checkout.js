@@ -72,14 +72,24 @@
 		function syncField( el ) {
 			var row = el.closest ? el.closest( '.neat-float' ) : null;
 			if ( row ) {
-				row.classList.toggle( 'neat-filled', el.tagName === 'SELECT' || el.value !== '' );
+				// A dropdown counts as filled once a real option (not the empty "Select an option…") is chosen.
+				row.classList.toggle( 'neat-filled', el.value !== '' && el.value !== null );
 			}
 		}
 		function syncAll() {
 			root.querySelectorAll( '.neat-float input, .neat-float select, .neat-float textarea' ).forEach( syncField );
 		}
-		$root.on( 'input change', '.neat-float :input', function () {
+		$root.on( 'input change', '.neat-float :input', function ( e ) {
+			var row = this.closest( '.neat-float' );
+			var was = row && row.classList.contains( 'neat-filled' );
 			syncField( this );
+			// Animate the label only when typing starts in an empty field.
+			if ( e.type === 'input' && row && ! was && row.classList.contains( 'neat-filled' ) ) {
+				row.classList.add( 'neat-label-anim' );
+				window.setTimeout( function () {
+					row.classList.remove( 'neat-label-anim' );
+				}, 300 );
+			}
 		} );
 		document.addEventListener( 'animationstart', function ( e ) {
 			if ( e.animationName === 'neat-autofill' ) {

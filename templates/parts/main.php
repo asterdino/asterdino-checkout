@@ -12,22 +12,22 @@ use NeatCheckout\Checkout;
 
 defined( 'ABSPATH' ) || exit;
 
-$checkout = $args['checkout'];
+$neatco_checkout = $args['checkout'];
 
 // Cart errors (e.g. an item went out of stock) are shown instead of the form, like WooCommerce does.
 if ( empty( $_POST ) && wc_notice_count( 'error' ) > 0 ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	wc_get_template( 'checkout/cart-errors.php', array( 'checkout' => $checkout ) );
+	wc_get_template( 'checkout/cart-errors.php', array( 'checkout' => $neatco_checkout ) );
 	wc_clear_notices();
 	return;
 }
 
-if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_required() && ! is_user_logged_in() ) {
+if ( ! $neatco_checkout->is_registration_enabled() && $neatco_checkout->is_registration_required() && ! is_user_logged_in() ) {
 	echo '<div class="woocommerce-info">' . esc_html( apply_filters( 'woocommerce_checkout_must_be_logged_in_message', __( 'You must be logged in to checkout.', 'neat-checkout' ) ) ) . '</div>';
 	woocommerce_login_form( array( 'redirect' => wc_get_checkout_url() ) );
 	return;
 }
 
-do_action( 'woocommerce_before_checkout_form', $checkout );
+do_action( 'woocommerce_before_checkout_form', $neatco_checkout );
 
 if ( ! is_user_logged_in() && 'yes' === get_option( 'woocommerce_enable_checkout_login_reminder' ) ) {
 	woocommerce_login_form(
@@ -63,4 +63,4 @@ if ( ! is_user_logged_in() && 'yes' === get_option( 'woocommerce_enable_checkout
 	</div>
 </form>
 <?php
-do_action( 'woocommerce_after_checkout_form', $checkout );
+do_action( 'woocommerce_after_checkout_form', $neatco_checkout );

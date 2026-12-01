@@ -9,20 +9,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$cart     = WC()->cart;
-$has_rate = false;
+$neatco_cart     = WC()->cart;
+$neatco_has_rate = false;
 
 // Sale savings (compare-at prices). Coupon discounts have their own rows above.
-$savings = 0.0;
-foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
-	$product = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
-	if ( $product && $product->exists() && apply_filters( 'woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key ) ) {
-		$savings += \NeatCheckout\Cart_Drawer::sale_info( $product )['saving'] * (int) $cart_item['quantity'];
+$neatco_savings = 0.0;
+foreach ( $neatco_cart->get_cart() as $neatco_cart_item_key => $neatco_cart_item ) {
+	$neatco_product = apply_filters( 'woocommerce_cart_item_product', $neatco_cart_item['data'], $neatco_cart_item, $neatco_cart_item_key );
+	if ( $neatco_product && $neatco_product->exists() && apply_filters( 'woocommerce_checkout_cart_item_visible', true, $neatco_cart_item, $neatco_cart_item_key ) ) {
+		$neatco_savings += \NeatCheckout\Cart_Drawer::sale_info( $neatco_product )['saving'] * (int) $neatco_cart_item['quantity'];
 	}
 }
-foreach ( WC()->shipping()->get_packages() as $package ) {
-	if ( ! empty( $package['rates'] ) ) {
-		$has_rate = true;
+foreach ( WC()->shipping()->get_packages() as $neatco_package ) {
+	if ( ! empty( $neatco_package['rates'] ) ) {
+		$neatco_has_rate = true;
 		break;
 	}
 }
@@ -35,14 +35,14 @@ foreach ( WC()->shipping()->get_packages() as $package ) {
 				<td><?php wc_cart_totals_subtotal_html(); ?></td>
 			</tr>
 
-			<?php foreach ( $cart->get_coupons() as $code => $coupon ) : ?>
-				<tr class="cart-discount coupon-<?php echo esc_attr( sanitize_title( $code ) ); ?>">
-					<th scope="row"><?php wc_cart_totals_coupon_label( $coupon ); ?></th>
-					<td><?php wc_cart_totals_coupon_html( $coupon ); ?></td>
+			<?php foreach ( $neatco_cart->get_coupons() as $neatco_code => $neatco_coupon ) : ?>
+				<tr class="cart-discount coupon-<?php echo esc_attr( sanitize_title( $neatco_code ) ); ?>">
+					<th scope="row"><?php wc_cart_totals_coupon_label( $neatco_coupon ); ?></th>
+					<td><?php wc_cart_totals_coupon_html( $neatco_coupon ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 
-			<?php if ( $cart->needs_shipping() ) : ?>
+			<?php if ( $neatco_cart->needs_shipping() ) : ?>
 				<?php do_action( 'woocommerce_review_order_before_shipping' ); ?>
 				<tr class="neat-shipping-total">
 					<th scope="row">
@@ -55,8 +55,8 @@ foreach ( WC()->shipping()->get_packages() as $package ) {
 					</th>
 					<td>
 						<?php
-						if ( $has_rate ) {
-							echo wp_kses_post( $cart->get_cart_shipping_total() );
+						if ( $neatco_has_rate ) {
+							echo wp_kses_post( $neatco_cart->get_cart_shipping_total() );
 						} else {
 							echo '<span class="neat-muted">' . esc_html__( 'Enter shipping address', 'neat-checkout' ) . '</span>';
 						}
@@ -66,19 +66,19 @@ foreach ( WC()->shipping()->get_packages() as $package ) {
 				<?php do_action( 'woocommerce_review_order_after_shipping' ); ?>
 			<?php endif; ?>
 
-			<?php foreach ( $cart->get_fees() as $fee ) : ?>
+			<?php foreach ( $neatco_cart->get_fees() as $neatco_fee ) : ?>
 				<tr class="fee">
-					<th scope="row"><?php echo esc_html( $fee->name ); ?></th>
-					<td><?php wc_cart_totals_fee_html( $fee ); ?></td>
+					<th scope="row"><?php echo esc_html( $neatco_fee->name ); ?></th>
+					<td><?php wc_cart_totals_fee_html( $neatco_fee ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 
-			<?php if ( wc_tax_enabled() && ! $cart->display_prices_including_tax() ) : ?>
+			<?php if ( wc_tax_enabled() && ! $neatco_cart->display_prices_including_tax() ) : ?>
 				<?php if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) : ?>
-					<?php foreach ( $cart->get_tax_totals() as $code => $tax ) : ?>
-						<tr class="tax-rate tax-rate-<?php echo esc_attr( sanitize_title( $code ) ); ?>">
-							<th scope="row"><?php echo esc_html( $tax->label ); ?></th>
-							<td><?php echo wp_kses_post( $tax->formatted_amount ); ?></td>
+					<?php foreach ( $neatco_cart->get_tax_totals() as $neatco_code => $neatco_tax ) : ?>
+						<tr class="tax-rate tax-rate-<?php echo esc_attr( sanitize_title( $neatco_code ) ); ?>">
+							<th scope="row"><?php echo esc_html( $neatco_tax->label ); ?></th>
+							<td><?php echo wp_kses_post( $neatco_tax->formatted_amount ); ?></td>
 						</tr>
 					<?php endforeach; ?>
 				<?php else : ?>
@@ -97,13 +97,13 @@ foreach ( WC()->shipping()->get_packages() as $package ) {
 					<?php wc_cart_totals_order_total_html(); ?>
 				</td>
 			</tr>
-			<?php if ( $savings > 0 ) : ?>
+			<?php if ( $neatco_savings > 0 ) : ?>
 				<tr class="neat-savings">
 					<td colspan="2">
 						<span class="neat-savings-tag">
 							<?php echo wp_kses( \NeatCheckout\Cart_Drawer::tag_icon(), \NeatCheckout\Cart_Icon::svg_kses() ); ?>
 							<span class="neat-savings-label"><?php esc_html_e( 'Total savings', 'neat-checkout' ); ?></span>
-							<strong class="neat-savings-amount"><?php echo wp_kses_post( wc_price( $savings ) ); ?></strong>
+							<strong class="neat-savings-amount"><?php echo wp_kses_post( wc_price( $neatco_savings ) ); ?></strong>
 						</span>
 					</td>
 				</tr>

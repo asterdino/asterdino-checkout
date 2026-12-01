@@ -285,7 +285,7 @@ final class Checkout {
 		if ( empty( $_POST['neatco'] ) || ! WC()->cart || ! WC()->cart->needs_shipping_address() ) {
 			return $data;
 		}
-		$same = ! isset( $_POST['neatco_billing_same'] ) || '0' !== wc_clean( wp_unslash( $_POST['neatco_billing_same'] ) );
+		$same = ! isset( $_POST['neatco_billing_same'] ) || '0' !== sanitize_text_field( wp_unslash( $_POST['neatco_billing_same'] ) );
 		// phpcs:enable
 		if ( ! $same ) {
 			return $data;

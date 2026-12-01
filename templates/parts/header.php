@@ -12,9 +12,9 @@ use NeatCheckout\Options;
 
 defined( 'ABSPATH' ) || exit;
 
-$position = 'left' === Options::get( 'logo_position' ) ? 'left' : 'center';
+$neatco_position = 'left' === Options::get( 'logo_position' ) ? 'left' : 'center';
 ?>
-<header class="neat-topbar neat-logo-<?php echo esc_attr( $position ); ?>">
+<header class="neat-topbar neat-logo-<?php echo esc_attr( $neatco_position ); ?>">
 	<div class="neat-topbar-in">
 		<div class="neat-topbar-l">
 			<a class="neat-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">

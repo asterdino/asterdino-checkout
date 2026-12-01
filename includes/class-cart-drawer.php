@@ -141,7 +141,7 @@ final class Cart_Drawer {
 			wp_send_json_error( array( 'reason' => 'nonce' ), 403 );
 		}
 
-		$key  = isset( $_POST['key'] ) ? wc_clean( wp_unslash( $_POST['key'] ) ) : '';
+		$key  = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : ''; // Cart item keys are lowercase hex.
 		$qty  = isset( $_POST['quantity'] ) ? (int) wc_stock_amount( wp_unslash( $_POST['quantity'] ) ) : 0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to int.
 		$item = $key ? WC()->cart->get_cart_item( $key ) : array();
 

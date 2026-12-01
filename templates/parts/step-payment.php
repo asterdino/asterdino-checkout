@@ -12,14 +12,14 @@ use NeatCheckout\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
-$checkout = $args['checkout'];
+$neatco_checkout = $args['checkout'];
 
 if ( $args['ship_address'] ) :
-	list( $mirror, $unique ) = Fields::billing_split();
+	list( $neatco_mirror, $neatco_unique ) = Fields::billing_split();
 	?>
 	<section class="neat-section neat-billing">
 		<h2><?php esc_html_e( 'Billing address', 'neat-checkout' ); ?></h2>
-		<?php do_action( 'woocommerce_before_checkout_billing_form', $checkout ); ?>
+		<?php do_action( 'woocommerce_before_checkout_billing_form', $neatco_checkout ); ?>
 		<div class="woocommerce-billing-fields">
 			<div class="neat-choice" role="radiogroup" aria-label="<?php esc_attr_e( 'Billing address', 'neat-checkout' ); ?>">
 				<label class="neat-choice-row">
@@ -31,18 +31,18 @@ if ( $args['ship_address'] ) :
 					<span><?php esc_html_e( 'Use a different billing address', 'neat-checkout' ); ?></span>
 				</label>
 			</div>
-			<?php if ( $mirror ) : ?>
+			<?php if ( $neatco_mirror ) : ?>
 				<div class="woocommerce-billing-fields__field-wrapper neat-fields neat-billing-fields" hidden>
-					<?php Fields::render( $mirror ); ?>
+					<?php Fields::render( $neatco_mirror ); ?>
 				</div>
 			<?php endif; ?>
-			<?php if ( $unique ) : ?>
+			<?php if ( $neatco_unique ) : ?>
 				<div class="woocommerce-billing-fields__field-wrapper neat-fields neat-billing-extra">
-					<?php Fields::render( $unique ); ?>
+					<?php Fields::render( $neatco_unique ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
-		<?php do_action( 'woocommerce_after_checkout_billing_form', $checkout ); ?>
+		<?php do_action( 'woocommerce_after_checkout_billing_form', $neatco_checkout ); ?>
 		<?php do_action( 'woocommerce_checkout_billing' ); // Core form callback removed; extras from other plugins still show. ?>
 	</section>
 <?php endif; ?>
@@ -77,12 +77,12 @@ if ( $args['ship_address'] ) :
 
 <?php
 if ( $args['multi'] ) :
-	$keys = array_keys( $args['steps'] );
-	$prev = $keys[ count( $keys ) - 2 ] ?? 'information';
+	$neatco_keys = array_keys( $args['steps'] );
+	$neatco_prev = $neatco_keys[ count( $neatco_keys ) - 2 ] ?? 'information';
 	?>
 	<div class="neat-nav neat-nav-end">
-		<button type="button" class="neat-back" data-neat-go="<?php echo esc_attr( $prev ); ?>">
-			<?php echo 'shipping' === $prev ? esc_html__( 'Return to shipping', 'neat-checkout' ) : esc_html__( 'Return to information', 'neat-checkout' ); ?>
+		<button type="button" class="neat-back" data-neat-go="<?php echo esc_attr( $neatco_prev ); ?>">
+			<?php echo 'shipping' === $neatco_prev ? esc_html__( 'Return to shipping', 'neat-checkout' ) : esc_html__( 'Return to information', 'neat-checkout' ); ?>
 		</button>
 	</div>
 <?php endif; ?>

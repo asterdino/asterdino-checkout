@@ -2,7 +2,7 @@
 Contributors: asterdino
 Tags: woocommerce, checkout, one page checkout, multi-step checkout, minimal checkout
 Requires at least: 6.4
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 1.0.0
 License: GPLv2 or later

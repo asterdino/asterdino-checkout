@@ -91,8 +91,8 @@ Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.
 
 == Screenshots ==
 
-1. One-page checkout: logo header, floating-label fields, a custom notice, and an order summary with sale prices and total savings.
-2. Shipping method, "same as shipping address" billing choice, a custom checkbox field and payment methods.
+1. One-page checkout: logo header, floating-label fields with country first, and an order summary with sale prices and total savings.
+2. Shipping method, "same as shipping address" billing choice and payment methods.
 3. Multi-step checkout: breadcrumbs and the Contact / Ship to review box on the shipping step.
 4. Mobile layout with the collapsible order summary.
 5. Slide cart with sale savings, quantity buttons and the free shipping progress bar.

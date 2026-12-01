@@ -172,12 +172,23 @@
 
 /* ---------- Fields ---------- */
 
-.neat-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* 6 columns: halves for first/last name, thirds for city / state / postcode. */
+.neat-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .neat-fields + .neat-fields,
 .neat-choice + .neat-fields { margin-top: 12px; }
 .neat-checkout .form-row { position: relative; float: none; width: auto; margin: 0; padding: 0; grid-column: 1 / -1; }
-.neat-fields .form-row-first { grid-column: 1; }
-.neat-fields .form-row-last { grid-column: 2; }
+.neat-fields .form-row-first,
+.neat-fields .form-row-last { grid-column: span 3; }
+/* City, state and postcode share one row (WooCommerce's address script may add
+   first/last/wide classes per country; the field ids win over those). */
+.neat-fields .form-row[id$="_city_field"],
+.neat-fields .form-row[id$="_state_field"],
+.neat-fields .form-row[id$="_postcode_field"] { grid-column: span 2; }
+/* No visible state for this country (e.g. United Kingdom): city and postcode split the row. */
+.neat-fields:has(> [id$="_state_field"][style*="none"]) > .form-row[id$="_city_field"],
+.neat-fields:has(> [id$="_state_field"][style*="none"]) > .form-row[id$="_postcode_field"],
+.neat-fields:not(:has(> [id$="_state_field"])) > .form-row[id$="_city_field"],
+.neat-fields:not(:has(> [id$="_state_field"])) > .form-row[id$="_postcode_field"] { grid-column: span 3; }
 .neat-checkout .form-row label { display: block; margin: 0 0 4px; font-size: .857em; font-weight: 400; line-height: 1.3; color: var(--neat-muted); }
 .neat-checkout .form-row .required { display: none; }
 .neat-checkout .woocommerce-input-wrapper { display: block; position: relative; }
@@ -372,6 +383,10 @@
 .neat-checkout #payment .wc_payment_methods > li { margin: 0; padding: 0; background: none; border-bottom: 0; }
 .neat-checkout #payment .wc_payment_methods > li + li { border-top: 1px solid var(--neat-border); }
 .neat-checkout #payment .wc_payment_methods > li > label { padding: 16px 16px 16px 46px; margin: 0; }
+/* Only one payment method: WooCommerce hides its radio, so drop the space kept for it. */
+.neat-checkout #payment .wc_payment_methods > li:only-child > input[type="radio"] { display: none; }
+.neat-checkout #payment .wc_payment_methods > li:only-child > label,
+.neat-checkout #payment .wc_payment_methods > li > input[style*="none"] + label { padding-left: 16px; }
 .neat-checkout #payment .payment_box { margin: 0; padding: 16px; background: var(--neat-summary-bg); }
 .neat-checkout #payment .payment_box::before { display: none; }
 .neat-checkout #payment .place-order,

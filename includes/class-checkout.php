@@ -41,6 +41,7 @@ final class Checkout {
 		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'button_text' ), 20 );
 		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'order_notes' ) );
 		add_filter( 'woocommerce_get_terms_and_conditions_checkbox_text', array( __CLASS__, 'terms_checkbox_text' ) );
+		add_filter( 'woocommerce_default_address_fields', array( __CLASS__, 'country_first' ), 1100 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 	}
 
@@ -337,6 +338,21 @@ final class Checkout {
 	 */
 	private static function hide_terms(): bool {
 		return 'show' !== Options::get( 'terms_checkbox' ) && self::is_ours();
+	}
+
+	/**
+	 * Put Country / Region first in our address forms, like hosted checkouts do.
+	 * Done through the field priority, so the tab order and WooCommerce's address
+	 * script (which sorts fields by priority) agree with what is shown.
+	 *
+	 * @param array $fields Default address fields.
+	 * @return array
+	 */
+	public static function country_first( $fields ) {
+		if ( isset( $fields['country'] ) && self::is_ours() ) {
+			$fields['country']['priority'] = 5;
+		}
+		return $fields;
 	}
 
 	/**

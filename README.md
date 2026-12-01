@@ -35,8 +35,10 @@ Neat Checkout replaces the WooCommerce checkout page with a standalone layout: y
 | | |
 |---|---|
 | ![Shipping, billing and payment](.wordpress-org/screenshot-2.png) <br> Shipping method, "same as shipping" billing and payment | ![Multi-step checkout](.wordpress-org/screenshot-3.png) <br> Multi-step layout with breadcrumbs and review box |
-| ![Mobile](.wordpress-org/screenshot-4.png) <br> Mobile layout with collapsible order summary | ![Slide cart](.wordpress-org/screenshot-5.png) <br> Slide cart with free shipping bar |
-| ![Theme style](.wordpress-org/screenshot-6.png) <br> Theme style: inherits your theme's fonts and colors | |
+| ![Mobile](.wordpress-org/screenshot-4.png) <br> Mobile layout with collapsible order summary | ![Slide cart](.wordpress-org/screenshot-5.png) <br> Slide cart with sale savings and free shipping bar |
+| ![Free shipping reached](.wordpress-org/screenshot-6.png) <br> Slide cart once free shipping is reached | ![Theme style](.wordpress-org/screenshot-7.png) <br> Theme style: inherits your theme's fonts and colors |
+| ![Checkout settings](.wordpress-org/screenshot-8.png) <br> Settings › Checkout | ![Field settings](.wordpress-org/screenshot-9.png) <br> Settings › Fields |
+| ![Slide cart and icon settings](.wordpress-org/screenshot-10.png) <br> Settings › Slide cart & icon | |
 
 ---
 

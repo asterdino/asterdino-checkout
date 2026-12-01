@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Neat Checkout
- * Plugin URI:        https://asterdino.com/
+ * Plugin URI:        https://github.com/asterdino/neat-checkout
  * Description:       A clean, distraction-free checkout page for WooCommerce with one-page and multi-step layouts.
  * Version:           1.0.0
  * Requires at least: 6.4

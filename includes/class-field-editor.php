@@ -2,10 +2,10 @@
 /**
  * Checkout field rules and custom fields.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ final class Field_Editor {
 	/**
 	 * Meta key holding the saved answers on the order.
 	 */
-	public const META = '_neatco_fields';
+	public const META = '_asterdino_checkout_fields';
 
 	/**
 	 * Register hooks.
@@ -49,11 +49,11 @@ final class Field_Editor {
 	 */
 	public static function core_labels(): array {
 		return array(
-			'first_name' => __( 'First name', 'neat-checkout' ),
-			'last_name'  => __( 'Last name', 'neat-checkout' ),
-			'company'    => __( 'Company', 'neat-checkout' ),
-			'address_2'  => __( 'Apartment, suite, etc.', 'neat-checkout' ),
-			'phone'      => __( 'Phone', 'neat-checkout' ),
+			'first_name' => __( 'First name', 'asterdino-checkout' ),
+			'last_name'  => __( 'Last name', 'asterdino-checkout' ),
+			'company'    => __( 'Company', 'asterdino-checkout' ),
+			'address_2'  => __( 'Apartment, suite, etc.', 'asterdino-checkout' ),
+			'phone'      => __( 'Phone', 'asterdino-checkout' ),
 		);
 	}
 
@@ -83,7 +83,7 @@ final class Field_Editor {
 	 * @param array $field Custom field.
 	 */
 	public static function key( array $field ): string {
-		return 'neatco_cf_' . $field['id'];
+		return 'asterdino_checkout_cf_' . $field['id'];
 	}
 
 	/**
@@ -102,10 +102,11 @@ final class Field_Editor {
 		} elseif ( 'required' === $mode ) {
 			$field['required'] = true;
 		}
-		if ( ! empty( $rule['label'] ) ) {
-			$field['label'] = $rule['label'];
+		$label = sanitize_text_field( (string) ( $rule['label'] ?? '' ) );
+		if ( '' !== $label ) {
+			$field['label'] = $label;
 			if ( isset( $field['placeholder'] ) ) {
-				$field['placeholder'] = $rule['label'];
+				$field['placeholder'] = $label;
 			}
 		}
 		return $field;
@@ -163,14 +164,14 @@ final class Field_Editor {
 			}
 			$field = array(
 				'type'     => $custom['type'],
-				'label'    => $custom['label'],
+				'label'    => sanitize_text_field( (string) $custom['label'] ),
 				'required' => ! empty( $custom['required'] ),
 				'priority' => 500 + $index,
-				'class'    => array( 'form-row-wide', 'neat-custom-field' ),
+				'class'    => array( 'form-row-wide', 'adc-custom-field' ),
 			);
 			if ( 'select' === $custom['type'] ) {
-				$options          = (array) ( $custom['options'] ?? array() );
-				$field['options'] = array( '' => __( 'Select an option…', 'neat-checkout' ) ) + array_combine( $options, $options );
+				$options          = array_values( array_filter( array_map( 'sanitize_text_field', array_map( 'strval', (array) ( $custom['options'] ?? array() ) ) ), 'strlen' ) );
+				$field['options'] = array( '' => __( 'Select an option…', 'asterdino-checkout' ) ) + array_combine( $options, $options );
 			}
 			$fields['order'][ self::key( $custom ) ] = $field;
 		}
@@ -192,7 +193,7 @@ final class Field_Editor {
 	}
 
 	/**
-	 * Output the custom fields and notices of one section of the Neat checkout.
+	 * Output the custom fields and notices of one section of the Asterdino checkout.
 	 *
 	 * @param string $section contact, delivery, additional or payment.
 	 */
@@ -202,14 +203,17 @@ final class Field_Editor {
 		}
 		$order_fields = WC()->checkout()->get_checkout_fields( 'order' );
 
-		echo '<div class="neat-fields neat-custom-fields">';
+		echo '<div class="adc-fields adc-custom-fields">';
 		foreach ( self::custom() as $custom ) {
 			if ( ( $custom['section'] ?? '' ) !== $section ) {
 				continue;
 			}
 			if ( 'notice' === $custom['type'] ) {
-				$title = '' !== $custom['label'] ? '<strong class="neat-notice-title">' . esc_html( $custom['label'] ) . '</strong>' : '';
-				echo '<div class="neat-notice">' . $title . wp_kses_post( wpautop( (string) ( $custom['content'] ?? '' ) ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Title escaped above.
+				echo '<div class="adc-notice">';
+				if ( '' !== $custom['label'] ) {
+					echo '<strong class="adc-notice-title">' . esc_html( $custom['label'] ) . '</strong>';
+				}
+				echo wp_kses_post( wpautop( (string) ( $custom['content'] ?? '' ) ) ) . '</div>';
 				continue;
 			}
 			$key = self::key( $custom );
@@ -234,7 +238,7 @@ final class Field_Editor {
 			}
 			$value = $data[ self::key( $custom ) ] ?? '';
 			if ( 'checkbox' === $custom['type'] ) {
-				$value = $value ? __( 'Yes', 'neat-checkout' ) : '';
+				$value = $value ? __( 'Yes', 'asterdino-checkout' ) : '';
 			}
 			$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 			if ( '' !== $value ) {
@@ -270,7 +274,7 @@ final class Field_Editor {
 		if ( ! $rows ) {
 			return;
 		}
-		echo '<div class="form-field form-field-wide neat-order-fields"><h3>' . esc_html__( 'Checkout fields', 'neat-checkout' ) . '</h3>';
+		echo '<div class="form-field form-field-wide adc-order-fields"><h3>' . esc_html__( 'Checkout fields', 'asterdino-checkout' ) . '</h3>';
 		foreach ( $rows as $row ) {
 			echo '<p><strong>' . esc_html( (string) ( $row['label'] ?? '' ) ) . ':</strong><br>' . nl2br( esc_html( (string) ( $row['value'] ?? '' ) ) ) . '</p>';
 		}
@@ -287,7 +291,7 @@ final class Field_Editor {
 		if ( ! $rows ) {
 			return;
 		}
-		echo '<section class="woocommerce-neat-fields"><h2 class="woocommerce-column__title">' . esc_html__( 'Additional information', 'neat-checkout' ) . '</h2><table class="woocommerce-table shop_table"><tbody>';
+		echo '<section class="woocommerce-adc-fields"><h2 class="woocommerce-column__title">' . esc_html__( 'Additional information', 'asterdino-checkout' ) . '</h2><table class="woocommerce-table shop_table"><tbody>';
 		foreach ( $rows as $row ) {
 			echo '<tr><th>' . esc_html( (string) ( $row['label'] ?? '' ) ) . '</th><td>' . nl2br( esc_html( (string) ( $row['value'] ?? '' ) ) ) . '</td></tr>';
 		}
@@ -304,9 +308,9 @@ final class Field_Editor {
 	 */
 	public static function email_fields( $fields, $sent_to_admin = false, $order = null ) {
 		foreach ( self::answers( $order ) as $index => $row ) {
-			$fields[ 'neatco_' . $index ] = array(
-				'label' => (string) ( $row['label'] ?? '' ),
-				'value' => (string) ( $row['value'] ?? '' ),
+			$fields[ 'asterdino_checkout_' . $index ] = array(
+				'label' => sanitize_text_field( (string) ( $row['label'] ?? '' ) ),
+				'value' => sanitize_textarea_field( (string) ( $row['value'] ?? '' ) ),
 			);
 		}
 		return $fields;

@@ -2,10 +2,10 @@
 /**
  * Option access with in-code defaults.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Options {
 
-	public const PREFIX = 'neatco_';
+	public const PREFIX = 'asterdino_checkout_';
 
 	/**
 	 * Default values.

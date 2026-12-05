@@ -1,6 +1,6 @@
-=== Neat Checkout ===
+=== Asterdino Checkout & Side Cart for WooCommerce ===
 Contributors: asterdino
-Tags: woocommerce, checkout, one page checkout, multi-step checkout, minimal checkout
+Tags: woocommerce, checkout, side cart, one page checkout, multi-step checkout
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -8,11 +8,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A clean, distraction-free WooCommerce checkout page with one-page and multi-step layouts.
+A clean, distraction-free WooCommerce checkout with one-page and multi-step layouts, plus a slide-out side cart.
 
 == Description ==
 
-Neat Checkout replaces the WooCommerce checkout page with a focused, two-column layout like the ones on modern hosted store platforms: your logo at the top, the form on the left, and a compact order summary on the right. On phones, the summary folds into a "Show order summary" bar.
+Asterdino Checkout replaces the WooCommerce checkout page with a focused, two-column layout like the ones on modern hosted store platforms: your logo at the top, the form on the left, and a compact order summary on the right. On phones, the summary folds into a "Show order summary" bar.
 
 **Lightweight by design**
 
@@ -33,7 +33,7 @@ Neat Checkout replaces the WooCommerce checkout page with a focused, two-column 
 * Fields added by other plugins through the standard WooCommerce filters still show.
 * Optional slide cart: opens when a product is added or the cart icon is clicked, with quantity buttons and remove links.
 * Free shipping progress bar in the slide cart and checkout summary. It reads the minimum amount from your Free shipping method automatically, or uses an amount you set, and can switch the order to free shipping as soon as it qualifies.
-* Cart icon with five icon shapes and four display styles (icon only, count badge, count and total, total). Add it to a menu, show it as a floating button, or use the `[neat_cart_icon]` shortcode.
+* Cart icon with five icon shapes and four display styles (icon only, count badge, count and total, total). Add it to a menu, show it as a floating button, or use the `[asterdino_cart_icon]` shortcode.
 * Field controls: show, hide, make optional or required, and relabel first name, last name, company, apartment and phone.
 * Custom fields and notices: text, text area, dropdown and checkbox fields, or a plain notice, placed in the contact, delivery, additional information or payment section. Answers are saved on the order and shown in the admin, emails and the customer's order page.
 
@@ -44,14 +44,14 @@ Neat Checkout replaces the WooCommerce checkout page with a focused, two-column 
 * Product Bundles, Composite Products, Product Add-Ons and min/max quantity plugins: their cart item names, data and quantity rules are respected in the summary and slide cart.
 * Checkout field editor plugins: fields they add through the standard filters are shown.
 * Funnel builders (CartFlows, FunnelKit): only the store's main checkout page is replaced, their own checkout pages are left alone.
-* Multi-currency and translation plugins: prices go through the standard WooCommerce functions; the `neatco_free_shipping_threshold` filter can convert a custom free shipping amount.
+* Multi-currency and translation plugins: prices go through the standard WooCommerce functions; the `asterdino_checkout_free_shipping_threshold` filter can convert a custom free shipping amount.
 * High-Performance Order Storage (HPOS) compatible.
 
 == Installation ==
 
 1. Install and activate WooCommerce.
-2. Upload the `neat-checkout` folder to `/wp-content/plugins/`, or install it from the Plugins screen.
-3. Activate Neat Checkout.
+2. Upload the `asterdino-checkout` folder to `/wp-content/plugins/`, or install it from the Plugins screen.
+3. Activate Asterdino Checkout.
 4. Go to WooCommerce › Settings › Checkout Style to choose the layout and style.
 
 For the widest payment gateway support, the checkout page should contain the `[woocommerce_checkout]` shortcode rather than the Checkout block.
@@ -60,11 +60,11 @@ For the widest payment gateway support, the checkout page should contain the `[w
 
 = Does it work with my payment gateway? =
 
-Neat Checkout uses the classic WooCommerce checkout, so any gateway that supports the classic (shortcode) checkout works.
+Asterdino Checkout uses the classic WooCommerce checkout, so any gateway that supports the classic (shortcode) checkout works.
 
 = Where are the phone and company fields set? =
 
-In Appearance › Customize › WooCommerce › Checkout. Neat Checkout follows those settings.
+In Appearance › Customize › WooCommerce › Checkout. Asterdino Checkout follows those settings.
 
 = Do other plugins that use WooCommerce checkout hooks still work? =
 
@@ -80,14 +80,14 @@ Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.
 
 == Developer hooks ==
 
-* `neatco_enabled_for_request` (bool): return false to use the normal checkout for a request.
-* `neatco_native_selects` (bool): return false to keep select2 on country and state fields.
-* `neatco_dequeue_asset` (bool, $handle, $type): keep or remove a style or script on the checkout page.
-* `neatco_footer_links` (array): links shown under the form.
-* `neatco_drawer_enabled_for_request` (bool): return false to hide the slide cart on a page.
-* `neatco_drawer_qty_rules` (array, $cart_item, $key): quantity rules for a slide cart line.
-* `neatco_free_shipping_threshold` (array|null, $mode): change or remove the free shipping amount.
-* JavaScript: `NeatDrawer.open()` and `NeatDrawer.close()`; events `neat_drawer_opened` and `neat_drawer_closed` on `document.body`.
+* `asterdino_checkout_enabled_for_request` (bool): return false to use the normal checkout for a request.
+* `asterdino_checkout_native_selects` (bool): return false to keep select2 on country and state fields.
+* `asterdino_checkout_dequeue_asset` (bool, $handle, $type): keep or remove a style or script on the checkout page.
+* `asterdino_checkout_footer_links` (array): links shown under the form.
+* `asterdino_checkout_drawer_enabled_for_request` (bool): return false to hide the slide cart on a page.
+* `asterdino_checkout_drawer_qty_rules` (array, $cart_item, $key): quantity rules for a slide cart line.
+* `asterdino_checkout_free_shipping_threshold` (array|null, $mode): change or remove the free shipping amount.
+* JavaScript: `AsterdinoDrawer.open()` and `AsterdinoDrawer.close()`; events `asterdino_drawer_opened` and `asterdino_drawer_closed` on `document.body`.
 
 == Screenshots ==
 

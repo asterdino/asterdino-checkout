@@ -2,22 +2,22 @@
 /**
  * Shipping method step.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  * @var array $args
  */
 
-use NeatCheckout\Checkout;
+use AsterdinoCheckout\Checkout;
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<section class="neat-section neat-shipping">
-	<h2><?php esc_html_e( 'Shipping method', 'neat-checkout' ); ?></h2>
+<section class="adc-section adc-shipping">
+	<h2><?php esc_html_e( 'Shipping method', 'asterdino-checkout' ); ?></h2>
 	<?php Checkout::part( 'shipping-methods' ); ?>
 </section>
 
 <?php if ( $args['multi'] ) : ?>
-	<div class="neat-nav">
-		<button type="button" class="neat-back" data-neat-go="information"><?php esc_html_e( 'Return to information', 'neat-checkout' ); ?></button>
-		<button type="button" class="neat-btn" data-neat-go="payment"><?php esc_html_e( 'Continue to payment', 'neat-checkout' ); ?></button>
+	<div class="adc-nav">
+		<button type="button" class="adc-back" data-adc-go="information"><?php esc_html_e( 'Return to information', 'asterdino-checkout' ); ?></button>
+		<button type="button" class="adc-btn" data-adc-go="payment"><?php esc_html_e( 'Continue to payment', 'asterdino-checkout' ); ?></button>
 	</div>
 <?php endif; ?>

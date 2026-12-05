@@ -3,15 +3,15 @@
  * Free shipping bar in the checkout summary. Always prints the wrapper so the
  * AJAX fragment has something to replace.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-use NeatCheckout\Free_Shipping;
-use NeatCheckout\Options;
+use AsterdinoCheckout\Free_Shipping;
+use AsterdinoCheckout\Options;
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="neat-fsb-wrap">
+<div class="adc-fsb-wrap">
 	<?php
 	if ( 'yes' === Options::get( 'fs_in_checkout' ) ) {
 		echo wp_kses( Free_Shipping::render( 'checkout' ), Free_Shipping::kses() );

@@ -1,10 +1,10 @@
-# Neat Checkout for WooCommerce
+# Asterdino Checkout & Side Cart for WooCommerce
 
 A clean, distraction-free checkout for WooCommerce — the focused two-column layout shoppers know from modern hosted store platforms, built to run for years without maintenance.
 
 ![One-page checkout](.wordpress-org/screenshot-1.png)
 
-Neat Checkout replaces the WooCommerce checkout page with a standalone layout: your logo in a slim header, the form on the left, and a compact order summary on the right. It adds an optional slide-out cart with a free shipping progress bar, a configurable cart icon, and simple field controls — while letting **WooCommerce itself** handle validation, taxes, shipping, coupons, order processing and payment gateways.
+Asterdino Checkout replaces the WooCommerce checkout page with a standalone layout: your logo in a slim header, the form on the left, and a compact order summary on the right. It adds an optional slide-out cart with a free shipping progress bar, a configurable cart icon, and simple field controls — while letting **WooCommerce itself** handle validation, taxes, shipping, coupons, order processing and payment gateways.
 
 - **Lightweight:** one CSS and one JS file per feature, no build step, no frameworks, no external requests, no tracking.
 - **Update-proof:** no WooCommerce template is copied or overridden. Everything uses public WooCommerce hooks and functions.
@@ -71,7 +71,7 @@ Neat Checkout replaces the WooCommerce checkout page with a standalone layout: y
 ### Cart icon
 - Nine built-in icons (outline and solid) **or upload your own** (SVG, PNG or WebP). Uploaded SVGs are sanitized and recolored to follow your accent color.
 - Four display styles: icon only, icon + count badge, icon + count + total, icon + total.
-- Place it in a classic menu, as a floating button, or anywhere with `[neat_cart_icon]`.
+- Place it in a classic menu, as a floating button, or anywhere with `[asterdino_cart_icon]`.
 
 ### Free shipping bar
 - Threshold read **automatically** from the Free shipping method in the customer's zone, or set a custom amount.
@@ -95,8 +95,8 @@ Tested with WooCommerce 11.x, PHP 8.4, Storefront and Twenty Twenty-Five.
 ## Installation
 
 1. Install and activate **WooCommerce**.
-2. Download this repository as a ZIP (or `git archive`, see [Releasing](#releasing-to-wordpressorg)) and upload it under **Plugins › Add New › Upload Plugin**, or copy the `neat-checkout` folder to `wp-content/plugins/`.
-3. Activate **Neat Checkout**.
+2. Download this repository as a ZIP (or `git archive`, see [Releasing](#releasing-to-wordpressorg)) and upload it under **Plugins › Add New › Upload Plugin**, or copy the `asterdino-checkout` folder to `wp-content/plugins/`.
+3. Activate **Asterdino Checkout**.
 4. Go to **WooCommerce › Settings › Checkout Style**.
 
 > **Tip:** For the widest payment gateway support, the checkout page should use the `[woocommerce_checkout]` shortcode rather than the Checkout block. If your page uses the block, the settings screen offers a one-click switch (the old content is kept as a page revision).
@@ -110,7 +110,7 @@ All settings live under **WooCommerce › Settings › Checkout Style**, in thre
 ### Checkout
 | Setting | Description |
 |---|---|
-| Enable | Replace the checkout page with Neat Checkout. |
+| Enable | Replace the checkout page with Asterdino Checkout. |
 | Layout | One page, or Multi-step. |
 | Style | Built-in, or Theme. |
 | Logo URL / max width | Defaults to the theme's site logo, then the site name. |
@@ -133,7 +133,7 @@ Email, country, street address, city, state and postcode always stay visible bec
 ### Slide cart & icon
 | Setting | Description |
 |---|---|
-| Slide cart | Enable, open after adding to cart, and the CSS selector of elements that open it (defaults to the Neat icon, common theme cart icons, the block Mini-Cart and links to the cart page). |
+| Slide cart | Enable, open after adding to cart, and the CSS selector of elements that open it (defaults to the Asterdino icon, common theme cart icons, the block Mini-Cart and links to the cart page). |
 | Cart icon | Placement (shortcode only / end of a menu / floating button), icon, upload, display style. |
 | Free shipping bar | Automatic / custom amount / off, messages (`{amount}` placeholder), show on checkout, auto-select free shipping. |
 
@@ -142,8 +142,8 @@ Email, country, street address, city, state and postcode always stay visible bec
 ## Shortcodes
 
 ```text
-[neat_cart_icon]
-[neat_cart_icon icon="cart-solid" display="count_total"]
+[asterdino_cart_icon]
+[asterdino_cart_icon icon="cart-solid" display="count_total"]
 ```
 
 | Attribute | Values |
@@ -166,9 +166,9 @@ On block themes, place the shortcode in a **Shortcode** block in your header tem
 | Checkout field editors | Fields added through `woocommerce_checkout_fields` are rendered. |
 | Funnel builders (CartFlows, FunnelKit) | Only the store's main checkout page is replaced; their pages are left alone. |
 | Germanized and plugins that move the payment box | The payment box is never printed twice. |
-| Multi-currency / translation | Prices go through WooCommerce functions; `neatco_free_shipping_threshold` can convert custom amounts. All strings are translatable (`neat-checkout`). |
+| Multi-currency / translation | Prices go through WooCommerce functions; `asterdino_checkout_free_shipping_threshold` can convert custom amounts. All strings are translatable (`asterdino-checkout`). |
 | HPOS | Declared compatible. |
-| Block themes | Mini-Cart block stays in sync with the slide cart; use the shortcode for the Neat cart icon. |
+| Block themes | Mini-Cart block stays in sync with the slide cart; use the shortcode for the Asterdino cart icon. |
 
 Not supported: gateways or extensions that only work with the **block-based** Checkout.
 
@@ -191,27 +191,27 @@ The checkout page also fires the standard output hooks, so things other plugins 
 | Order summary (table rows) | `woocommerce_review_order_before_cart_contents`, `woocommerce_review_order_after_cart_contents`, `woocommerce_review_order_before_shipping`, `woocommerce_review_order_after_shipping`, `woocommerce_review_order_before_order_total`, `woocommerce_review_order_after_order_total` |
 | Cart item filters | `woocommerce_cart_item_name`, `woocommerce_cart_item_thumbnail`, `woocommerce_cart_item_subtotal`, `woocommerce_cart_item_class`, `woocommerce_checkout_cart_item_visible`, … |
 
-Not used: WooCommerce **template overrides** in a theme (`checkout/form-checkout.php`, `checkout/review-order.php`, `checkout/form-billing.php`, `checkout/form-shipping.php`) — Neat Checkout renders its own layout. Code placed only in such overrides needs to move to the hooks above. The payment box (`checkout/payment.php`) and terms templates are still WooCommerce's.
+Not used: WooCommerce **template overrides** in a theme (`checkout/form-checkout.php`, `checkout/review-order.php`, `checkout/form-billing.php`, `checkout/form-shipping.php`) — Asterdino Checkout renders its own layout. Code placed only in such overrides needs to move to the hooks above. The payment box (`checkout/payment.php`) and terms templates are still WooCommerce's.
 
 ### PHP filters
 
 | Filter | Arguments | Purpose |
 |---|---|---|
-| `neatco_enabled_for_request` | `bool $enabled` | Return `false` to use the normal checkout for a request. |
-| `neatco_native_selects` | `bool $native` | Return `false` to keep select2 on country/state fields. |
-| `neatco_dequeue_asset` | `bool $remove, string $handle, string $type` | Keep or remove a theme/plugin style or script on the checkout page. |
-| `neatco_footer_links` | `array $links` | Links under the checkout form (`url`, `label`). |
-| `neatco_drawer_enabled_for_request` | `bool $enabled` | Hide the slide cart on a page. |
-| `neatco_drawer_qty_rules` | `array $rules, array $cart_item, string $key` | Quantity rules for a slide cart line (`editable`, `removable`, `min`, `max`, `step`). |
-| `neatco_free_shipping_threshold` | `array\|null $threshold, string $mode` | Change or remove the free shipping amount. |
+| `asterdino_checkout_enabled_for_request` | `bool $enabled` | Return `false` to use the normal checkout for a request. |
+| `asterdino_checkout_native_selects` | `bool $native` | Return `false` to keep select2 on country/state fields. |
+| `asterdino_checkout_dequeue_asset` | `bool $remove, string $handle, string $type` | Keep or remove a theme/plugin style or script on the checkout page. |
+| `asterdino_checkout_footer_links` | `array $links` | Links under the checkout form (`url`, `label`). |
+| `asterdino_checkout_drawer_enabled_for_request` | `bool $enabled` | Hide the slide cart on a page. |
+| `asterdino_checkout_drawer_qty_rules` | `array $rules, array $cart_item, string $key` | Quantity rules for a slide cart line (`editable`, `removable`, `min`, `max`, `step`). |
+| `asterdino_checkout_free_shipping_threshold` | `array\|null $threshold, string $mode` | Change or remove the free shipping amount. |
 
 ### JavaScript
 
 ```js
-NeatDrawer.open();
-NeatDrawer.close();
+AsterdinoDrawer.open();
+AsterdinoDrawer.close();
 
-jQuery( document.body ).on( 'neat_drawer_opened neat_drawer_closed neat_cart_updated', handler );
+jQuery( document.body ).on( 'asterdino_drawer_opened asterdino_drawer_closed asterdino_cart_updated', handler );
 ```
 
 The checkout keeps all standard WooCommerce events (`update_checkout`, `updated_checkout`, `checkout_error`, `checkout_place_order_*`), so existing integrations keep working.
@@ -220,27 +220,27 @@ The checkout keeps all standard WooCommerce events (`update_checkout`, `updated_
 
 | Where | Key |
 |---|---|
-| Options | `neatco_*` (removed on uninstall) |
-| Order meta | `_neatco_fields` — saved custom field answers (`label`, `value`) |
+| Options | `asterdino_checkout_*` (removed on uninstall) |
+| Order meta | `_asterdino_checkout_fields` — saved custom field answers (`label`, `value`) |
 
 ---
 
 ## How it works
 
 - **Page takeover:** on the store's checkout page, `template_include` serves `templates/checkout.php`, a standalone page that still calls `wp_head()` / `wp_footer()` so gateways and analytics load.
-- **Classic engine:** the form keeps WooCommerce's selectors and hooks (`form.checkout`, `#payment`, `woocommerce_checkout_*` actions), and WooCommerce's own `checkout.js` handles AJAX updates, validation and submission. Neat Checkout only adds layout behaviour.
+- **Classic engine:** the form keeps WooCommerce's selectors and hooks (`form.checkout`, `#payment`, `woocommerce_checkout_*` actions), and WooCommerce's own `checkout.js` handles AJAX updates, validation and submission. Asterdino Checkout only adds layout behaviour.
 - **Fragments:** the summary, shipping methods and free shipping bar are returned as `woocommerce_update_order_review_fragments`; the slide cart and icons use `woocommerce_add_to_cart_fragments`.
 - **Fields:** rendered with `woocommerce_form_field()` from `WC()->checkout()->get_checkout_fields()`, so other plugins' fields appear automatically.
-- **Styling:** every value is a CSS custom property on `.neat-checkout` / `.neat-drawer`, set inline from the settings or the theme.
+- **Styling:** every value is a CSS custom property on `.asterdino-checkout` / `.adc-drawer`, set inline from the settings or the theme.
 
 ---
 
 ## Project structure
 
 ```text
-neat-checkout/
-├── neat-checkout.php          Plugin header, constants, compatibility declarations
-├── uninstall.php              Removes neatco_* options
+asterdino-checkout/
+├── asterdino-checkout.php          Plugin header, constants, compatibility declarations
+├── uninstall.php              Removes asterdino_checkout_* options
 ├── readme.txt                 WordPress.org readme
 ├── includes/
 │   ├── class-plugin.php       Bootstrap
@@ -272,7 +272,7 @@ There is no build step — edit the PHP, CSS and JS files directly.
 A quick local setup:
 
 1. Run a local WordPress site (e.g. [WordPress Studio](https://developer.wordpress.com/studio/), LocalWP or wp-env) with WooCommerce.
-2. Link this folder into `wp-content/plugins/neat-checkout` (a symlink or Windows junction keeps edits live).
+2. Link this folder into `wp-content/plugins/asterdino-checkout` (a symlink or Windows junction keeps edits live).
 3. Add a few products, a shipping zone with Flat rate + Free shipping (minimum amount), and enable the offline payment methods.
 
 Asset URLs include the file modification time, so browsers never serve stale CSS/JS while you work.
@@ -289,12 +289,12 @@ Before a release, check:
 
 ## Releasing to WordPress.org
 
-- `readme.txt` is the WordPress.org readme; keep `Stable tag` in sync with the `Version` header in `neat-checkout.php` and `NEATCO_VERSION`.
+- `readme.txt` is the WordPress.org readme; keep `Stable tag` in sync with the `Version` header in `asterdino-checkout.php` and `ASTERDINO_CHECKOUT_VERSION`.
 - Copy `.wordpress-org/*` to the SVN `/assets` folder (screenshots, and later banners and icons).
 - Build a clean ZIP without development files:
 
   ```bash
-  git archive --format=zip --prefix=neat-checkout/ -o neat-checkout.zip HEAD
+  git archive --format=zip --prefix=asterdino-checkout/ -o asterdino-checkout.zip HEAD
   ```
 
   `.gitattributes` keeps `.wordpress-org/`, `README.md` and Git files out of the archive.

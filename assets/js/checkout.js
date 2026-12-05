@@ -1,28 +1,28 @@
 /**
- * Neat Checkout: layout behaviour on top of WooCommerce's checkout.js.
+ * Asterdino Checkout: layout behaviour on top of WooCommerce's checkout.js.
  * WooCommerce still owns validation, AJAX updates, order submission and gateways.
  */
 ( function ( $ ) {
 	'use strict';
 
 	$( function () {
-		var root = document.querySelector( '.neat-checkout' );
+		var root = document.querySelector( '.asterdino-checkout' );
 		if ( ! root ) {
 			return;
 		}
 
-		var cfg = window.neatCheckout || {};
+		var cfg = window.asterdinoCheckout || {};
 		var $root = $( root );
 		var $body = $( document.body );
 		var steps = cfg.steps || [];
 		var multi = root.getAttribute( 'data-layout' ) === 'multi_step' && steps.length > 1;
 		var current = steps[ 0 ];
 
-		root.classList.add( 'neat-js' );
+		root.classList.add( 'adc-js' );
 
 		// Theme style on classic themes: use the theme's body text color.
 		if ( cfg.textFromBody ) {
-			root.style.setProperty( '--neat-text', window.getComputedStyle( document.body ).color );
+			root.style.setProperty( '--adc-text', window.getComputedStyle( document.body ).color );
 		}
 
 		/* ---------- Login form ---------- */
@@ -31,21 +31,21 @@
 		// and a tidy actions row without changing the markup it relies on.
 		$root.find( 'form.login' ).each( function () {
 			var $login = $( this );
-			$login.find( '.form-row' ).has( 'input.input-text' ).addClass( 'neat-float' );
-			$login.find( '.woocommerce-form-login__submit' ).closest( '.form-row' ).addClass( 'neat-login-actions' );
-			if ( ! $login.find( '.neat-login-title' ).length && cfg.loginTitle ) {
-				$( '<p class="neat-login-title"></p>' ).text( cfg.loginTitle ).prependTo( $login );
+			$login.find( '.form-row' ).has( 'input.input-text' ).addClass( 'adc-float' );
+			$login.find( '.woocommerce-form-login__submit' ).closest( '.form-row' ).addClass( 'adc-login-actions' );
+			if ( ! $login.find( '.adc-login-title' ).length && cfg.loginTitle ) {
+				$( '<p class="adc-login-title"></p>' ).text( cfg.loginTitle ).prependTo( $login );
 			}
 
 			// Only the optional login box (opened from "Log in") can be closed; the
 			// box shown when an account is required stays.
 			if ( ! $login.is( ':visible' ) || $login.attr( 'style' ) ) {
-				$( '<button type="button" class="neat-login-close"></button>' )
+				$( '<button type="button" class="adc-login-close"></button>' )
 					.attr( 'aria-label', cfg.loginClose || 'Close' )
 					.prependTo( $login );
 				if ( cfg.guestAllowed ) {
-					var $foot = $login.find( '.lost_password' ).addClass( 'neat-login-foot' );
-					$( '<a href="#" class="neat-login-guest"></a>' ).text( cfg.loginGuest ).appendTo( $foot );
+					var $foot = $login.find( '.lost_password' ).addClass( 'adc-login-foot' );
+					$( '<a href="#" class="adc-login-guest"></a>' ).text( cfg.loginGuest ).appendTo( $foot );
 				}
 			}
 		} );
@@ -57,12 +57,12 @@
 				}
 			} );
 		}
-		$root.on( 'click', '.neat-login-close', function ( e ) {
+		$root.on( 'click', '.adc-login-close', function ( e ) {
 			e.preventDefault();
 			closeLogin( false );
 			$root.find( 'a.showlogin' ).first().trigger( 'focus' );
 		} );
-		$root.on( 'click', '.neat-login-guest', function ( e ) {
+		$root.on( 'click', '.adc-login-guest', function ( e ) {
 			e.preventDefault();
 			closeLogin( true );
 		} );
@@ -70,29 +70,29 @@
 		/* ---------- Floating labels ---------- */
 
 		function syncField( el ) {
-			var row = el.closest ? el.closest( '.neat-float' ) : null;
+			var row = el.closest ? el.closest( '.adc-float' ) : null;
 			if ( row ) {
 				// A dropdown counts as filled once a real option (not the empty "Select an option…") is chosen.
-				row.classList.toggle( 'neat-filled', el.value !== '' && el.value !== null );
+				row.classList.toggle( 'adc-filled', el.value !== '' && el.value !== null );
 			}
 		}
 		function syncAll() {
-			root.querySelectorAll( '.neat-float input, .neat-float select, .neat-float textarea' ).forEach( syncField );
+			root.querySelectorAll( '.adc-float input, .adc-float select, .adc-float textarea' ).forEach( syncField );
 		}
-		$root.on( 'input change', '.neat-float :input', function ( e ) {
-			var row = this.closest( '.neat-float' );
-			var was = row && row.classList.contains( 'neat-filled' );
+		$root.on( 'input change', '.adc-float :input', function ( e ) {
+			var row = this.closest( '.adc-float' );
+			var was = row && row.classList.contains( 'adc-filled' );
 			syncField( this );
 			// Animate the label only when typing starts in an empty field.
-			if ( e.type === 'input' && row && ! was && row.classList.contains( 'neat-filled' ) ) {
-				row.classList.add( 'neat-label-anim' );
+			if ( e.type === 'input' && row && ! was && row.classList.contains( 'adc-filled' ) ) {
+				row.classList.add( 'adc-label-anim' );
 				window.setTimeout( function () {
-					row.classList.remove( 'neat-label-anim' );
+					row.classList.remove( 'adc-label-anim' );
 				}, 300 );
 			}
 		} );
 		document.addEventListener( 'animationstart', function ( e ) {
-			if ( e.animationName === 'neat-autofill' ) {
+			if ( e.animationName === 'adc-autofill' ) {
 				syncField( e.target );
 			}
 		}, true );
@@ -101,9 +101,9 @@
 
 		/* ---------- Mobile summary toggle ---------- */
 
-		$root.on( 'click', '.neat-toggle', function () {
-			var open = root.classList.toggle( 'neat-summary-open' );
-			var text = this.querySelector( '.neat-toggle-text' );
+		$root.on( 'click', '.adc-toggle', function () {
+			var open = root.classList.toggle( 'adc-summary-open' );
+			var text = this.querySelector( '.adc-toggle-text' );
 			this.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 			if ( text ) {
 				text.textContent = this.getAttribute( open ? 'data-hide' : 'data-show' );
@@ -115,7 +115,7 @@
 		// WooCommerce shows checkout errors in the first notices wrapper on the page.
 		// Themes and plugins can print one at the top of <body>, outside this layout,
 		// so move its content into ours and drop it.
-		var ownNotices = root.querySelector( '.neat-main .woocommerce-notices-wrapper' );
+		var ownNotices = root.querySelector( '.adc-main .woocommerce-notices-wrapper' );
 		if ( ownNotices ) {
 			document.querySelectorAll( '.woocommerce-notices-wrapper' ).forEach( function ( wrapper ) {
 				if ( ! root.contains( wrapper ) ) {
@@ -129,44 +129,44 @@
 
 		/* ---------- Shipping info popup ---------- */
 
-		var infoDialog = document.getElementById( 'neat-shipping-info' );
+		var infoDialog = document.getElementById( 'adc-shipping-info' );
 		if ( infoDialog && typeof infoDialog.showModal === 'function' ) {
 			// Delegated: the button sits in the totals, which WooCommerce re-renders.
-			$root.on( 'click', '.neat-info', function ( e ) {
+			$root.on( 'click', '.adc-info', function ( e ) {
 				e.preventDefault();
 				infoDialog.showModal();
 			} );
 			infoDialog.addEventListener( 'click', function ( e ) {
 				// Close on the close button or a click on the backdrop.
-				if ( e.target === infoDialog || e.target.closest( '[data-neat-modal-close]' ) ) {
+				if ( e.target === infoDialog || e.target.closest( '[data-adc-modal-close]' ) ) {
 					infoDialog.close();
 				}
 			} );
 		} else {
-			$root.find( '.neat-info' ).remove();
+			$root.find( '.adc-info' ).remove();
 		}
 
 		/* ---------- Loading state ---------- */
 
 		$body.on( 'update_checkout', function () {
-			root.classList.add( 'neat-updating' );
+			root.classList.add( 'adc-updating' );
 		} );
 		$body.on( 'updated_checkout checkout_error', function () {
-			root.classList.remove( 'neat-updating' );
+			root.classList.remove( 'adc-updating' );
 		} );
 
 		/* ---------- Discount code ---------- */
 
-		$root.on( 'input', '.neat-coupon input[name="coupon_code"]', function () {
+		$root.on( 'input', '.adc-coupon input[name="coupon_code"]', function () {
 			$( this ).closest( 'form' ).find( 'button' ).prop( 'disabled', ! $.trim( this.value ) );
 		} );
 
-		$root.on( 'submit', 'form.neat-coupon', function ( e ) {
+		$root.on( 'submit', 'form.adc-coupon', function ( e ) {
 			e.preventDefault();
 			var params = window.wc_checkout_params;
 			var $form = $( this );
 			var $input = $form.find( 'input[name="coupon_code"]' );
-			var $notices = $form.find( '.neat-coupon-notices' );
+			var $notices = $form.find( '.adc-coupon-notices' );
 			var code = $.trim( $input.val() );
 			if ( ! params || ! code ) {
 				return;
@@ -201,8 +201,8 @@
 		// The summary column sits outside the checkout form. Extensions that add
 		// inputs to the order review (e.g. Subscriptions' recurring shipping methods,
 		// tip or donation fields) still need them to refresh totals and be submitted.
-		$root.on( 'change', '.neat-aside :input[name]', function () {
-			if ( ! $( this ).closest( 'form.neat-coupon' ).length ) {
+		$root.on( 'change', '.adc-aside :input[name]', function () {
+			if ( ! $( this ).closest( 'form.adc-coupon' ).length ) {
 				$body.trigger( 'update_checkout' );
 			}
 		} );
@@ -211,11 +211,11 @@
 		if ( checkoutForm ) {
 			// Capture phase: runs before WooCommerce serializes the form.
 			checkoutForm.addEventListener( 'submit', function () {
-				checkoutForm.querySelectorAll( '.neat-mirrored' ).forEach( function ( el ) {
+				checkoutForm.querySelectorAll( '.adc-mirrored' ).forEach( function ( el ) {
 					el.remove();
 				} );
-				root.querySelectorAll( '.neat-aside input[name], .neat-aside select[name], .neat-aside textarea[name]' ).forEach( function ( el ) {
-					if ( el.closest( 'form.neat-coupon' ) || el.disabled ) {
+				root.querySelectorAll( '.adc-aside input[name], .adc-aside select[name], .adc-aside textarea[name]' ).forEach( function ( el ) {
+					if ( el.closest( 'form.adc-coupon' ) || el.disabled ) {
 						return;
 					}
 					if ( ( el.type === 'radio' || el.type === 'checkbox' ) && ! el.checked ) {
@@ -223,7 +223,7 @@
 					}
 					var hidden = document.createElement( 'input' );
 					hidden.type = 'hidden';
-					hidden.className = 'neat-mirrored';
+					hidden.className = 'adc-mirrored';
 					hidden.name = el.name;
 					hidden.value = el.value;
 					checkoutForm.appendChild( hidden );
@@ -234,14 +234,14 @@
 		/* ---------- Billing address: same as shipping ---------- */
 
 		function billingSame() {
-			var radio = root.querySelector( 'input[name="neatco_billing_same"]:checked' );
+			var radio = root.querySelector( 'input[name="asterdino_checkout_billing_same"]:checked' );
 			return ! radio || radio.value !== '0';
 		}
 
 		// Keep billing inputs in step with shipping while "same" is chosen, so taxes
 		// based on the billing address are right. The server copies them again on submit.
 		function mirror() {
-			if ( ! root.querySelector( 'input[name="neatco_billing_same"]' ) || ! billingSame() ) {
+			if ( ! root.querySelector( 'input[name="asterdino_checkout_billing_same"]' ) || ! billingSame() ) {
 				return;
 			}
 			var values = {};
@@ -265,7 +265,7 @@
 		}
 
 		function billingMode() {
-			var box = root.querySelector( '.neat-billing-fields' );
+			var box = root.querySelector( '.adc-billing-fields' );
 			if ( box ) {
 				box.hidden = billingSame();
 			}
@@ -273,7 +273,7 @@
 			syncAll();
 		}
 
-		$root.on( 'change', 'input[name="neatco_billing_same"]', function () {
+		$root.on( 'change', 'input[name="asterdino_checkout_billing_same"]', function () {
 			billingMode();
 			$body.trigger( 'update_checkout' );
 		} );
@@ -286,10 +286,10 @@
 			return;
 		}
 
-		var stepEls = root.querySelectorAll( '[data-neat-step]' );
+		var stepEls = root.querySelectorAll( '[data-adc-step]' );
 
 		function inStep( el, step ) {
-			return ( el.getAttribute( 'data-neat-step' ) || '' ).split( ' ' ).indexOf( step ) !== -1;
+			return ( el.getAttribute( 'data-adc-step' ) || '' ).split( ' ' ).indexOf( step ) !== -1;
 		}
 
 		function fieldText( id ) {
@@ -305,12 +305,12 @@
 		}
 
 		function setReview( key, value ) {
-			var row = root.querySelector( '[data-neat-review="' + key + '"]' );
+			var row = root.querySelector( '[data-adc-review="' + key + '"]' );
 			if ( ! row ) {
 				return;
 			}
-			var only = row.getAttribute( 'data-neat-only' );
-			row.querySelector( '[data-neat-value]' ).textContent = value;
+			var only = row.getAttribute( 'data-adc-only' );
+			row.querySelector( '[data-adc-value]' ).textContent = value;
 			row.hidden = ! value || ( only && only !== current );
 		}
 
@@ -322,9 +322,9 @@
 				} )
 				.filter( Boolean )
 				.join( ', ' );
-			var $rate = $root.find( 'input[name^="shipping_method"]:checked' ).first().closest( '.neat-rate' );
+			var $rate = $root.find( 'input[name^="shipping_method"]:checked' ).first().closest( '.adc-rate' );
 			var method = $rate.length
-				? $.trim( $rate.find( '.neat-rate-name' ).text() ) + ' · ' + $.trim( $rate.find( '.neat-rate-price' ).text() )
+				? $.trim( $rate.find( '.adc-rate-name' ).text() ) + ' · ' + $.trim( $rate.find( '.adc-rate-price' ).text() )
 				: '';
 
 			setReview( 'contact', fieldText( 'billing_email' ) );
@@ -334,8 +334,8 @@
 
 		function crumbs() {
 			var at = steps.indexOf( current );
-			root.querySelectorAll( '[data-neat-crumb]' ).forEach( function ( li ) {
-				var step = li.getAttribute( 'data-neat-crumb' );
+			root.querySelectorAll( '[data-adc-crumb]' ).forEach( function ( li ) {
+				var step = li.getAttribute( 'data-adc-crumb' );
 				var index = steps.indexOf( step );
 				var button = li.querySelector( 'button' );
 				li.classList.toggle( 'is-current', step === current );
@@ -363,7 +363,7 @@
 			syncAll();
 
 			if ( push ) {
-				window.history.pushState( { neatStep: step }, '', '#' + step );
+				window.history.pushState( { adcStep: step }, '', '#' + step );
 			}
 			var top = root.getBoundingClientRect().top + window.pageYOffset;
 			if ( window.pageYOffset > top ) {
@@ -376,7 +376,7 @@
 
 		// Use WooCommerce's own field validation on the visible fields of a step.
 		function validate( step ) {
-			var $step = $root.find( '.neat-step[data-neat-step="' + step + '"]' );
+			var $step = $root.find( '.adc-step[data-adc-step="' + step + '"]' );
 			$step.find( '.input-text, select, input:checkbox' ).filter( ':visible' ).trigger( 'validate' );
 
 			var $bad = $step.find( '.woocommerce-invalid' ).filter( ':visible' );
@@ -397,9 +397,9 @@
 			show( step, true );
 		}
 
-		$root.on( 'click', '[data-neat-go]', function ( e ) {
+		$root.on( 'click', '[data-adc-go]', function ( e ) {
 			e.preventDefault();
-			go( this.getAttribute( 'data-neat-go' ) );
+			go( this.getAttribute( 'data-adc-go' ) );
 		} );
 
 		// Enter in a field moves to the next step instead of placing the order early.
@@ -428,7 +428,7 @@
 			if ( el && id.indexOf( 'billing_' ) === 0 && ! $( el ).is( ':visible' ) && billingSame() ) {
 				el = document.getElementById( 'shipping_' + id.slice( 8 ) ) || el;
 			}
-			var step = el ? $( el ).closest( '.neat-step' ).attr( 'data-neat-step' ) : '';
+			var step = el ? $( el ).closest( '.adc-step' ).attr( 'data-adc-step' ) : '';
 			return steps.indexOf( step ) === -1 ? '' : step;
 		}
 
@@ -447,6 +447,6 @@
 		} );
 
 		show( steps[ 0 ], false );
-		window.history.replaceState( { neatStep: steps[ 0 ] }, '', '#' + steps[ 0 ] );
+		window.history.replaceState( { adcStep: steps[ 0 ] }, '', '#' + steps[ 0 ] );
 	} );
 }( jQuery ) );

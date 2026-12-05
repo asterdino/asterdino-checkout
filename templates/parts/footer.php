@@ -2,43 +2,43 @@
 /**
  * Policy links under the form.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$neatco_links   = array();
-$neatco_privacy = get_privacy_policy_url();
-if ( $neatco_privacy ) {
-	$neatco_links[] = array(
-		'url'   => $neatco_privacy,
-		'label' => __( 'Privacy policy', 'neat-checkout' ),
+$asterdino_checkout_links   = array();
+$asterdino_checkout_privacy = get_privacy_policy_url();
+if ( $asterdino_checkout_privacy ) {
+	$asterdino_checkout_links[] = array(
+		'url'   => $asterdino_checkout_privacy,
+		'label' => __( 'Privacy policy', 'asterdino-checkout' ),
 	);
 }
-$neatco_terms_id = wc_terms_and_conditions_page_id();
-if ( $neatco_terms_id ) {
-	$neatco_links[] = array(
-		'url'   => get_permalink( $neatco_terms_id ),
-		'label' => __( 'Terms of service', 'neat-checkout' ),
+$asterdino_checkout_terms_id = wc_terms_and_conditions_page_id();
+if ( $asterdino_checkout_terms_id ) {
+	$asterdino_checkout_links[] = array(
+		'url'   => get_permalink( $asterdino_checkout_terms_id ),
+		'label' => __( 'Terms of service', 'asterdino-checkout' ),
 	);
 }
 
 /**
  * Filter the footer links. Each item is an array with "url" and "label".
  *
- * @param array $neatco_links Links.
+ * @param array $asterdino_checkout_links Links.
  */
-$neatco_links = (array) apply_filters( 'neatco_footer_links', $neatco_links );
+$asterdino_checkout_links = (array) apply_filters( 'asterdino_checkout_footer_links', $asterdino_checkout_links );
 
-if ( ! $neatco_links ) {
+if ( ! $asterdino_checkout_links ) {
 	return;
 }
 ?>
-<footer class="neat-footer">
+<footer class="adc-footer">
 	<ul>
-		<?php foreach ( $neatco_links as $neatco_item ) : ?>
-			<?php if ( ! empty( $neatco_item['url'] ) && ! empty( $neatco_item['label'] ) ) : ?>
-				<li><a href="<?php echo esc_url( $neatco_item['url'] ); ?>"><?php echo esc_html( $neatco_item['label'] ); ?></a></li>
+		<?php foreach ( $asterdino_checkout_links as $asterdino_checkout_item ) : ?>
+			<?php if ( ! empty( $asterdino_checkout_item['url'] ) && ! empty( $asterdino_checkout_item['label'] ) ) : ?>
+				<li><a href="<?php echo esc_url( $asterdino_checkout_item['url'] ); ?>"><?php echo esc_html( $asterdino_checkout_item['label'] ); ?></a></li>
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</ul>

@@ -2,10 +2,10 @@
 /**
  * Design tokens (CSS custom properties).
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ final class Style {
 	 *
 	 * @param string $selector Element the tokens are set on.
 	 */
-	public static function inline_css( string $selector = '.neat-checkout' ): string {
+	public static function inline_css( string $selector = '.asterdino-checkout' ): string {
 		$accent = sanitize_hex_color( (string) Options::get( 'accent' ) );
 		$accent = $accent ? $accent : '#1773b0';
 		$button = sanitize_hex_color( (string) Options::get( 'button_color' ) );
@@ -27,10 +27,10 @@ final class Style {
 		$width  = max( 40, min( 400, absint( Options::get( 'logo_width' ) ) ) );
 
 		$vars = array(
-			'--neat-accent'      => $accent,
-			'--neat-button'      => $button,
-			'--neat-button-text' => self::contrast( $button ),
-			'--neat-logo-width'  => $width . 'px',
+			'--adc-accent'      => $accent,
+			'--adc-button'      => $button,
+			'--adc-button-text' => self::contrast( $button ),
+			'--adc-logo-width'  => $width . 'px',
 		);
 
 		if ( 'theme' === Options::style() ) {
@@ -54,13 +54,13 @@ final class Style {
 	 */
 	private static function theme_vars(): array {
 		$vars = array(
-			'--neat-font'       => 'inherit',
-			'--neat-size'       => 'inherit',
-			'--neat-bg'         => 'transparent',
-			'--neat-field-bg'   => 'transparent',
-			'--neat-muted'      => 'color-mix(in srgb, currentColor 62%, transparent)',
-			'--neat-border'     => 'color-mix(in srgb, currentColor 18%, transparent)',
-			'--neat-summary-bg' => 'color-mix(in srgb, currentColor 4%, transparent)',
+			'--adc-font'       => 'inherit',
+			'--adc-size'       => 'inherit',
+			'--adc-bg'         => 'transparent',
+			'--adc-field-bg'   => 'transparent',
+			'--adc-muted'      => 'color-mix(in srgb, currentColor 62%, transparent)',
+			'--adc-border'     => 'color-mix(in srgb, currentColor 18%, transparent)',
+			'--adc-summary-bg' => 'color-mix(in srgb, currentColor 4%, transparent)',
 		);
 
 		if ( ! function_exists( 'wp_theme_has_theme_json' ) || ! wp_theme_has_theme_json() ) {
@@ -75,22 +75,22 @@ final class Style {
 		$btn_tx = self::global_style( array( 'elements', 'button', 'color', 'text' ) );
 
 		if ( $font ) {
-			$vars['--neat-font'] = $font;
+			$vars['--adc-font'] = $font;
 		}
 		if ( $text ) {
-			$vars['--neat-text'] = $text;
+			$vars['--adc-text'] = $text;
 		}
 		if ( $bg ) {
-			$vars['--neat-bg']       = $bg;
-			$vars['--neat-field-bg'] = $bg;
-			$vars['--neat-panel-bg'] = $bg;
+			$vars['--adc-bg']       = $bg;
+			$vars['--adc-field-bg'] = $bg;
+			$vars['--adc-panel-bg'] = $bg;
 		}
 		if ( $link ) {
-			$vars['--neat-accent'] = $link;
+			$vars['--adc-accent'] = $link;
 		}
 		if ( $btn_bg ) {
-			$vars['--neat-button']      = $btn_bg;
-			$vars['--neat-button-text'] = $btn_tx ? $btn_tx : '#fff';
+			$vars['--adc-button']      = $btn_bg;
+			$vars['--adc-button-text'] = $btn_tx ? $btn_tx : '#fff';
 		}
 		return $vars;
 	}

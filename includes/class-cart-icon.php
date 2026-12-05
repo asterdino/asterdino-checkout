@@ -2,10 +2,10 @@
 /**
  * Cart icon with live count / total.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,7 +71,7 @@ final class Cart_Icon {
 	/**
 	 * Option holding an uploaded icon: array{type: "svg"|"image", svg?: string, id?: int}.
 	 */
-	public const CUSTOM_OPTION = 'neatco_icon_custom';
+	public const CUSTOM_OPTION = 'asterdino_checkout_icon_custom';
 
 	/**
 	 * Display modes.
@@ -82,7 +82,7 @@ final class Cart_Icon {
 	 * Register hooks.
 	 */
 	public static function init(): void {
-		add_shortcode( 'neat_cart_icon', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'asterdino_cart_icon', array( __CLASS__, 'shortcode' ) );
 		add_filter( 'woocommerce_add_to_cart_fragments', array( __CLASS__, 'fragments' ) );
 		add_filter( 'wp_nav_menu_items', array( __CLASS__, 'menu_item' ), 20, 2 );
 		add_action( 'wp_footer', array( __CLASS__, 'floating' ), 6 );
@@ -130,10 +130,11 @@ final class Cart_Icon {
 		if ( 'custom' === $name ) {
 			$custom = self::custom();
 			if ( $custom && 'svg' === $custom['type'] ) {
-				return $custom['svg'];
+				// Stored already sanitized; filtered again at output.
+				return wp_kses( (string) $custom['svg'], self::svg_kses() );
 			}
 			if ( $custom ) {
-				return '<img class="neat-cart-svg neat-cart-img" src="' . esc_url( (string) wp_get_attachment_url( (int) $custom['id'] ) ) . '" alt="" width="24" height="24">';
+				return '<img class="adc-cart-svg adc-cart-img" src="' . esc_url( (string) wp_get_attachment_url( (int) $custom['id'] ) ) . '" alt="" width="24" height="24">';
 			}
 			$name = 'bag';
 		}
@@ -143,7 +144,10 @@ final class Cart_Icon {
 			? 'fill="currentColor"'
 			: 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 
-		return '<svg class="neat-cart-svg" width="24" height="24" viewBox="' . esc_attr( $icon['viewbox'] ) . '" ' . $look . ' aria-hidden="true" focusable="false">' . $icon['inner'] . '</svg>';
+		return wp_kses(
+			'<svg class="adc-cart-svg" width="24" height="24" viewBox="' . esc_attr( $icon['viewbox'] ) . '" ' . $look . ' aria-hidden="true" focusable="false">' . $icon['inner'] . '</svg>',
+			self::svg_kses()
+		);
 	}
 
 	/**
@@ -201,9 +205,9 @@ final class Cart_Icon {
 			self::svg_kses(),
 			array(
 				'a'    => array(
-					'href'           => true,
-					'class'          => true,
-					'data-neat-cart' => true,
+					'href'          => true,
+					'class'         => true,
+					'data-adc-cart' => true,
 				),
 				'span' => array( 'class' => true ),
 				'img'  => array(
@@ -257,7 +261,7 @@ final class Cart_Icon {
 			return '';
 		}
 
-		$svg = '<svg class="neat-cart-svg" width="24" height="24" viewBox="' . esc_attr( $viewbox ) . '" fill="currentColor" aria-hidden="true" focusable="false">' . $inner . '</svg>';
+		$svg = '<svg class="adc-cart-svg" width="24" height="24" viewBox="' . esc_attr( $viewbox ) . '" fill="currentColor" aria-hidden="true" focusable="false">' . $inner . '</svg>';
 		return wp_kses( $svg, self::svg_kses() );
 	}
 
@@ -265,8 +269,8 @@ final class Cart_Icon {
 	 * Register styles; they are enqueued only where the icon is printed.
 	 */
 	public static function register_assets(): void {
-		wp_register_style( 'neat-cart-icon', NEATCO_URL . 'assets/css/cart-icon.css', array(), Checkout::asset_version( 'assets/css/cart-icon.css' ) );
-		wp_add_inline_style( 'neat-cart-icon', Style::inline_css( '.neat-cart-icon' ) );
+		wp_register_style( 'adc-cart-icon', ASTERDINO_CHECKOUT_URL . 'assets/css/cart-icon.css', array(), Checkout::asset_version( 'assets/css/cart-icon.css' ) );
+		wp_add_inline_style( 'adc-cart-icon', Style::inline_css( '.adc-cart-icon' ) );
 		if ( 'none' !== Options::get( 'icon_placement' ) ) {
 			self::enqueue();
 		}
@@ -277,7 +281,7 @@ final class Cart_Icon {
 	 */
 	private static function enqueue(): void {
 		static $done = false;
-		wp_enqueue_style( 'neat-cart-icon' );
+		wp_enqueue_style( 'adc-cart-icon' );
 		if ( $done || ! wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
 			return;
 		}
@@ -287,7 +291,7 @@ final class Cart_Icon {
 		// not hear about. Refresh the count when the block events fire.
 		wp_add_inline_script(
 			'wc-cart-fragments',
-			"(function(){var r=function(e){if(e&&e.detail&&e.detail.neatco){return;}if(window.jQuery){jQuery(document.body).trigger('wc_fragment_refresh');}};document.body.addEventListener('wc-blocks_added_to_cart',r);document.body.addEventListener('wc-blocks_removed_from_cart',r);})();"
+			"(function(){var r=function(e){if(e&&e.detail&&e.detail.asterdino_checkout){return;}if(window.jQuery){jQuery(document.body).trigger('wc_fragment_refresh');}};document.body.addEventListener('wc-blocks_added_to_cart',r);document.body.addEventListener('wc-blocks_removed_from_cart',r);})();"
 		);
 	}
 
@@ -303,10 +307,10 @@ final class Cart_Icon {
 
 		self::enqueue();
 
-		return '<a href="' . esc_url( wc_get_cart_url() ) . '" class="neat-cart-icon neat-cart-icon--' . esc_attr( $display ) . '" data-neat-cart>'
+		return '<a href="' . esc_url( wc_get_cart_url() ) . '" class="adc-cart-icon adc-cart-icon--' . esc_attr( $display ) . '" data-adc-cart>'
 			// The badge is positioned against the icon, so link padding from themes cannot move it.
-			. '<span class="neat-cart-glyph">' . self::svg( $icon ) . self::count_html() . '</span>'
-			. '<span class="neat-cart-sr">' . esc_html__( 'Cart', 'neat-checkout' ) . '</span>'
+			. '<span class="adc-cart-glyph">' . self::svg( $icon ) . self::count_html() . '</span>'
+			. '<span class="adc-cart-sr">' . esc_html__( 'Cart', 'asterdino-checkout' ) . '</span>'
 			. self::total_html()
 			. '</a>';
 	}
@@ -316,7 +320,7 @@ final class Cart_Icon {
 	 */
 	private static function count_html(): string {
 		$count = WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0;
-		return '<span class="neat-cart-count' . ( $count ? '' : ' is-empty' ) . '">' . esc_html( (string) $count ) . '</span>';
+		return '<span class="adc-cart-count' . ( $count ? '' : ' is-empty' ) . '">' . esc_html( (string) $count ) . '</span>';
 	}
 
 	/**
@@ -324,11 +328,11 @@ final class Cart_Icon {
 	 */
 	private static function total_html(): string {
 		$total = WC()->cart ? WC()->cart->get_cart_subtotal() : '';
-		return '<span class="neat-cart-total">' . wp_kses_post( $total ) . '</span>';
+		return '<span class="adc-cart-total">' . wp_kses_post( $total ) . '</span>';
 	}
 
 	/**
-	 * [neat_cart_icon icon="bag" display="count"]
+	 * [asterdino_cart_icon icon="bag" display="count"]
 	 *
 	 * @param array|string $atts Attributes.
 	 */
@@ -339,9 +343,9 @@ final class Cart_Icon {
 				'display' => '',
 			),
 			$atts,
-			'neat_cart_icon'
+			'asterdino_cart_icon'
 		);
-		return self::html( (string) $atts['icon'], (string) $atts['display'] );
+		return wp_kses( self::html( sanitize_key( (string) $atts['icon'] ), sanitize_key( (string) $atts['display'] ) ), self::kses() );
 	}
 
 	/**
@@ -351,8 +355,8 @@ final class Cart_Icon {
 	 * @return array
 	 */
 	public static function fragments( $fragments ) {
-		$fragments['.neat-cart-count'] = self::count_html();
-		$fragments['.neat-cart-total'] = self::total_html();
+		$fragments['.adc-cart-count'] = self::count_html();
+		$fragments['.adc-cart-total'] = self::total_html();
 		return $fragments;
 	}
 
@@ -368,7 +372,7 @@ final class Cart_Icon {
 		if ( 'menu' !== Options::get( 'icon_placement' ) || '' === $location || empty( $args->theme_location ) || $args->theme_location !== $location ) {
 			return $items;
 		}
-		return $items . '<li class="menu-item neat-cart-menu-item">' . wp_kses( self::html(), self::kses() ) . '</li>';
+		return $items . '<li class="menu-item adc-cart-menu-item">' . wp_kses( self::html(), self::kses() ) . '</li>';
 	}
 
 	/**
@@ -378,6 +382,6 @@ final class Cart_Icon {
 		if ( 'floating' !== Options::get( 'icon_placement' ) || is_cart() || is_checkout() ) {
 			return;
 		}
-		echo '<div class="neat-cart-float">' . wp_kses( self::html(), self::kses() ) . '</div>';
+		echo '<div class="adc-cart-float">' . wp_kses( self::html(), self::kses() ) . '</div>';
 	}
 }

@@ -2,10 +2,10 @@
 /**
  * Checkout field grouping and rendering.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -82,9 +82,109 @@ final class Fields {
 	 */
 	public static function render( array $fields ): void {
 		$checkout = WC()->checkout();
+
+		/**
+		 * Field types that only print a heading or text (added by field editor
+		 * plugins). Asterdino Checkout has its own section headings, so these are skipped.
+		 *
+		 * @param string[] $types Field types.
+		 */
+		$layout_types = (array) apply_filters( 'asterdino_checkout_skipped_field_types', array( 'heading', 'header', 'title', 'section', 'section_title', 'paragraph', 'html', 'divider', 'separator', 'hr' ) );
+
 		foreach ( $fields as $key => $field ) {
-			woocommerce_form_field( $key, self::prepare( $key, (array) $field ), $checkout->get_value( $key ) );
+			if ( in_array( (string) ( $field['type'] ?? '' ), $layout_types, true ) ) {
+				continue;
+			}
+			$args           = self::prepare( $key, (array) $field );
+			$args['return'] = true;
+			$html           = (string) woocommerce_form_field( $key, $args, $checkout->get_value( $key ) );
+
+			// A "field" that renders as just a heading (custom types from field editors).
+			if ( preg_match( '/^\s*<h[1-6]\b/i', $html ) ) {
+				continue;
+			}
+			echo wp_kses( $html, self::form_kses() );
 		}
+	}
+
+	/**
+	 * Tags and attributes a checkout form field may contain: post HTML (for labels
+	 * and descriptions) plus form controls.
+	 *
+	 * @return array
+	 */
+	public static function form_kses(): array {
+		static $allowed = null;
+		if ( null !== $allowed ) {
+			return $allowed;
+		}
+
+		$common = array(
+			'id'               => true,
+			'class'            => true,
+			'style'            => true,
+			'title'            => true,
+			'role'             => true,
+			'tabindex'         => true,
+			'aria-*'           => true,
+			'data-*'           => true,
+			'hidden'           => true,
+			'aria-describedby' => true,
+			'aria-label'       => true,
+			'aria-required'    => true,
+			'aria-invalid'     => true,
+			'aria-hidden'      => true,
+		);
+		$control = $common + array(
+			'name'         => true,
+			'value'        => true,
+			'placeholder'  => true,
+			'autocomplete' => true,
+			'autofocus'    => true,
+			'required'     => true,
+			'disabled'     => true,
+			'readonly'     => true,
+			'maxlength'    => true,
+			'minlength'    => true,
+			'size'         => true,
+			'pattern'      => true,
+			'inputmode'    => true,
+			'form'         => true,
+		);
+
+		$allowed = wp_kses_allowed_html( 'post' );
+		foreach ( array( 'p', 'span', 'div', 'label', 'abbr', 'small', 'strong', 'em', 'fieldset', 'legend' ) as $tag ) {
+			$allowed[ $tag ] = array_merge( $allowed[ $tag ] ?? array(), $common, array( 'for' => true ) );
+		}
+		$allowed['input']    = $control + array(
+			'type'    => true,
+			'checked' => true,
+			'min'     => true,
+			'max'     => true,
+			'step'    => true,
+			'list'    => true,
+			'accept'  => true,
+		);
+		$allowed['select']   = $control + array( 'multiple' => true );
+		$allowed['option']   = $common + array(
+			'value'    => true,
+			'selected' => true,
+			'disabled' => true,
+			'label'    => true,
+		);
+		$allowed['optgroup'] = $common + array(
+			'label'    => true,
+			'disabled' => true,
+		);
+		// WooCommerce wraps a no-JS "Update country" button in <noscript>.
+		$allowed['noscript'] = array();
+		$allowed['textarea'] = $control + array(
+			'rows' => true,
+			'cols' => true,
+			'wrap' => true,
+		);
+
+		return $allowed;
 	}
 
 	/**
@@ -108,7 +208,7 @@ final class Fields {
 			}
 		}
 
-		$field['class']       = array_merge( (array) ( $field['class'] ?? array() ), array( 'neat-float' ) );
+		$field['class']       = array_merge( (array) ( $field['class'] ?? array() ), array( 'adc-float' ) );
 		$field['label_class'] = array_values( array_diff( (array) ( $field['label_class'] ?? array() ), array( 'screen-reader-text' ) ) );
 
 		if ( empty( $field['label'] ) && ! empty( $field['placeholder'] ) ) {

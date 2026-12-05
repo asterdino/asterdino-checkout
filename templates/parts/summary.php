@@ -2,15 +2,15 @@
 /**
  * Order summary column.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-use NeatCheckout\Checkout;
+use AsterdinoCheckout\Checkout;
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="neat-summary">
-	<h2 class="screen-reader-text"><?php esc_html_e( 'Order summary', 'neat-checkout' ); ?></h2>
+<div class="adc-summary">
+	<h2 class="screen-reader-text"><?php esc_html_e( 'Order summary', 'asterdino-checkout' ); ?></h2>
 	<?php Checkout::part( 'checkout-fsb' ); ?>
 	<?php Checkout::part( 'summary-items' ); ?>
 	<?php Checkout::part( 'coupon' ); ?>

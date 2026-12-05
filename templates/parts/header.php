@@ -2,28 +2,28 @@
 /**
  * Full-width top bar: logo (left or centered) and a cart link on the right.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  * @var array $args
  */
 
-use NeatCheckout\Cart_Icon;
-use NeatCheckout\Checkout;
-use NeatCheckout\Options;
+use AsterdinoCheckout\Cart_Icon;
+use AsterdinoCheckout\Checkout;
+use AsterdinoCheckout\Options;
 
 defined( 'ABSPATH' ) || exit;
 
-$neatco_position = 'left' === Options::get( 'logo_position' ) ? 'left' : 'center';
+$asterdino_checkout_position = 'left' === Options::get( 'logo_position' ) ? 'left' : 'center';
 ?>
-<header class="neat-topbar neat-logo-<?php echo esc_attr( $neatco_position ); ?>">
-	<div class="neat-topbar-in">
-		<div class="neat-topbar-l">
-			<a class="neat-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+<header class="adc-topbar adc-logo-<?php echo esc_attr( $asterdino_checkout_position ); ?>">
+	<div class="adc-topbar-in">
+		<div class="adc-topbar-l">
+			<a class="adc-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<?php echo wp_kses_post( Checkout::logo_html() ); ?>
 			</a>
 		</div>
-		<div class="neat-topbar-r">
+		<div class="adc-topbar-r">
 			<?php if ( 'yes' === Options::get( 'header_cart' ) ) : ?>
-				<a class="neat-topbar-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'neat-checkout' ); ?>">
+				<a class="adc-topbar-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'asterdino-checkout' ); ?>">
 					<?php echo wp_kses( Cart_Icon::svg( (string) Options::get( 'icon_style' ) ), Cart_Icon::kses() ); ?>
 				</a>
 			<?php endif; ?>

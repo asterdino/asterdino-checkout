@@ -2,10 +2,10 @@
 /**
  * Free shipping progress bar.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,7 +71,7 @@ final class Free_Shipping {
 		 * @param array|null $threshold Array with "amount" and "ignore_discounts", or null.
 		 * @param string     $mode      auto, custom or off.
 		 */
-		$threshold = apply_filters( 'neatco_free_shipping_threshold', $threshold, $mode );
+		$threshold = apply_filters( 'asterdino_checkout_free_shipping_threshold', $threshold, $mode );
 		return is_array( $threshold ) && isset( $threshold['amount'] ) && (float) $threshold['amount'] > 0 ? $threshold : null;
 	}
 
@@ -155,10 +155,10 @@ final class Free_Shipping {
 
 		if ( $progress['done'] ) {
 			$message = trim( (string) Options::get( 'fs_msg_done' ) );
-			$text    = esc_html( '' !== $message ? $message : __( 'You’ve got free shipping!', 'neat-checkout' ) );
+			$text    = esc_html( '' !== $message ? $message : __( 'You’ve got free shipping!', 'asterdino-checkout' ) );
 		} else {
 			$message = trim( (string) Options::get( 'fs_msg_progress' ) );
-			$message = '' !== $message ? $message : __( 'You’re {amount} away from free shipping', 'neat-checkout' );
+			$message = '' !== $message ? $message : __( 'You’re {amount} away from free shipping', 'asterdino-checkout' );
 			$text    = str_replace( '{amount}', '<strong>' . wc_price( $progress['remaining'] ) . '</strong>', esc_html( $message ) );
 		}
 
@@ -168,7 +168,7 @@ final class Free_Shipping {
 			: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.5h10.5v9.5H2.5z"/><path d="M13 9.5h4.2l3.3 3.4v3.1H13"/><circle cx="6.5" cy="17.5" r="1.7"/><circle cx="16.8" cy="17.5" r="1.7"/></svg>';
 
 		return sprintf(
-			'<div class="neat-fsb neat-fsb-%1$s%2$s" role="status"><p class="neat-fsb-text">%3$s</p><div class="neat-fsb-row"><div class="neat-fsb-track" aria-hidden="true"><span class="neat-fsb-fill" style="width:%4$s%%"></span></div><span class="neat-fsb-icon">%5$s</span></div></div>',
+			'<div class="adc-fsb adc-fsb-%1$s%2$s" role="status"><p class="adc-fsb-text">%3$s</p><div class="adc-fsb-row"><div class="adc-fsb-track" aria-hidden="true"><span class="adc-fsb-fill" style="width:%4$s%%"></span></div><span class="adc-fsb-icon">%5$s</span></div></div>',
 			esc_attr( $context ),
 			$progress['done'] ? ' is-done' : '',
 			wp_kses_post( $text ),

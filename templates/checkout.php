@@ -2,12 +2,12 @@
 /**
  * Standalone checkout page.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Fires WooCommerce core hooks for compatibility.
 
-use NeatCheckout\Checkout;
+use AsterdinoCheckout\Checkout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ do_action( 'woocommerce_before_checkout_form_cart_notices' );
 do_action( 'woocommerce_check_cart_items' );
 WC()->cart->calculate_totals();
 
-$neatco_args = Checkout::context();
+$asterdino_checkout_args = Checkout::context();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -28,35 +28,35 @@ $neatco_args = Checkout::context();
 <?php endif; ?>
 <?php wp_head(); ?>
 </head>
-<body <?php body_class( 'neat-body' ); ?>>
+<body <?php body_class( 'adc-body' ); ?>>
 <?php wp_body_open(); ?>
-<div class="neat-checkout woocommerce" data-layout="<?php echo esc_attr( $neatco_args['layout'] ); ?>">
-	<?php Checkout::part( 'header', $neatco_args ); ?>
-	<div class="neat-grid">
+<div class="asterdino-checkout woocommerce" data-layout="<?php echo esc_attr( $asterdino_checkout_args['layout'] ); ?>">
+	<?php Checkout::part( 'header', $asterdino_checkout_args ); ?>
+	<div class="adc-grid">
 
-		<button type="button" class="neat-toggle" aria-expanded="false" aria-controls="neat-aside"
-			data-show="<?php esc_attr_e( 'Show order summary', 'neat-checkout' ); ?>"
-			data-hide="<?php esc_attr_e( 'Hide order summary', 'neat-checkout' ); ?>">
-			<span class="neat-toggle-label">
-				<span class="neat-toggle-text"><?php esc_html_e( 'Show order summary', 'neat-checkout' ); ?></span>
+		<button type="button" class="adc-toggle" aria-expanded="false" aria-controls="adc-aside"
+			data-show="<?php esc_attr_e( 'Show order summary', 'asterdino-checkout' ); ?>"
+			data-hide="<?php esc_attr_e( 'Hide order summary', 'asterdino-checkout' ); ?>">
+			<span class="adc-toggle-label">
+				<span class="adc-toggle-text"><?php esc_html_e( 'Show order summary', 'asterdino-checkout' ); ?></span>
 				<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
 			</span>
-			<span class="neat-toggle-total"><?php echo wp_kses_post( WC()->cart->get_total() ); ?></span>
+			<span class="adc-toggle-total"><?php echo wp_kses_post( WC()->cart->get_total() ); ?></span>
 		</button>
 
-		<aside id="neat-aside" class="neat-aside" aria-label="<?php esc_attr_e( 'Order summary', 'neat-checkout' ); ?>">
-			<div class="neat-aside-inner">
-				<?php Checkout::part( 'summary', $neatco_args ); ?>
+		<aside id="adc-aside" class="adc-aside" aria-label="<?php esc_attr_e( 'Order summary', 'asterdino-checkout' ); ?>">
+			<div class="adc-aside-inner">
+				<?php Checkout::part( 'summary', $asterdino_checkout_args ); ?>
 			</div>
 		</aside>
 
-		<main class="neat-main">
-			<?php Checkout::part( 'crumbs', $neatco_args ); ?>
-			<?php Checkout::part( 'main', $neatco_args ); ?>
-			<?php Checkout::part( 'footer', $neatco_args ); ?>
+		<main class="adc-main">
+			<?php Checkout::part( 'crumbs', $asterdino_checkout_args ); ?>
+			<?php Checkout::part( 'main', $asterdino_checkout_args ); ?>
+			<?php Checkout::part( 'footer', $asterdino_checkout_args ); ?>
 		</main>
 	</div>
-	<?php Checkout::part( 'shipping-info', $neatco_args ); ?>
+	<?php Checkout::part( 'shipping-info', $asterdino_checkout_args ); ?>
 </div>
 <?php wp_footer(); ?>
 </body>

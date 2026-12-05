@@ -2,10 +2,10 @@
 /**
  * Takes over the checkout page and wires it to WooCommerce's classic checkout engine.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -62,7 +62,7 @@ final class Checkout {
 		if ( is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) ) {
 			return false;
 		}
-		return (bool) apply_filters( 'neatco_enabled_for_request', true );
+		return (bool) apply_filters( 'asterdino_checkout_enabled_for_request', true );
 	}
 
 	/**
@@ -70,15 +70,16 @@ final class Checkout {
 	 */
 	public static function is_ours(): bool {
 		if ( ! wp_doing_ajax() ) {
-			return self::is_page() || ! empty( $_POST['neatco'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only flag; WooCommerce verifies its own nonces.
+			return self::is_page() || Plugin::posted_flag( 'asterdino_checkout' );
 		}
 
 		if ( null === self::$ajax_ours ) {
 			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Read-only flag; WooCommerce verifies its own nonces.
-			$ours = ! empty( $_POST['neatco'] );
+			$ours = Plugin::posted_flag( 'asterdino_checkout' );
 			if ( ! $ours && isset( $_POST['post_data'] ) && is_string( $_POST['post_data'] ) ) {
-				parse_str( wp_unslash( $_POST['post_data'] ), $posted ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only checked for a flag.
-				$ours = ! empty( $posted['neatco'] );
+				// Only our hidden flag is read; sanitizing may drop encoded characters elsewhere, which is fine.
+				parse_str( sanitize_text_field( wp_unslash( $_POST['post_data'] ) ), $posted );
+				$ours = ! empty( $posted['asterdino_checkout'] ) && '1' === sanitize_text_field( (string) $posted['asterdino_checkout'] );
 			}
 			// phpcs:enable
 			self::$ajax_ours = $ours;
@@ -96,7 +97,7 @@ final class Checkout {
 		if ( ! self::is_page() || ! WC()->cart || WC()->cart->is_empty() ) {
 			return $template;
 		}
-		return NEATCO_DIR . 'templates/checkout.php';
+		return ASTERDINO_CHECKOUT_DIR . 'templates/checkout.php';
 	}
 
 	/**
@@ -128,11 +129,11 @@ final class Checkout {
 		$cart         = WC()->cart;
 		$ship_methods = $cart->needs_shipping();
 
-		$steps = array( 'information' => __( 'Information', 'neat-checkout' ) );
+		$steps = array( 'information' => __( 'Information', 'asterdino-checkout' ) );
 		if ( $ship_methods ) {
-			$steps['shipping'] = __( 'Shipping', 'neat-checkout' );
+			$steps['shipping'] = __( 'Shipping', 'asterdino-checkout' );
 		}
-		$steps['payment'] = __( 'Payment', 'neat-checkout' );
+		$steps['payment'] = __( 'Payment', 'asterdino-checkout' );
 
 		return array(
 			'checkout'     => WC()->checkout(),
@@ -152,8 +153,8 @@ final class Checkout {
 			return;
 		}
 
-		wp_enqueue_style( 'neat-checkout', NEATCO_URL . 'assets/css/checkout.css', array(), self::asset_version( 'assets/css/checkout.css' ) );
-		wp_add_inline_style( 'neat-checkout', Style::inline_css() );
+		wp_enqueue_style( 'asterdino-checkout', ASTERDINO_CHECKOUT_URL . 'assets/css/checkout.css', array(), self::asset_version( 'assets/css/checkout.css' ) );
+		wp_add_inline_style( 'asterdino-checkout', Style::inline_css() );
 
 		foreach ( array( 'wc-checkout', 'wc-country-select', 'wc-address-i18n' ) as $handle ) {
 			if ( wp_script_is( $handle, 'registered' ) ) {
@@ -161,19 +162,19 @@ final class Checkout {
 			}
 		}
 
-		wp_enqueue_script( 'neat-checkout', NEATCO_URL . 'assets/js/checkout.js', array( 'jquery', 'wc-checkout' ), self::asset_version( 'assets/js/checkout.js' ), true );
+		wp_enqueue_script( 'asterdino-checkout', ASTERDINO_CHECKOUT_URL . 'assets/js/checkout.js', array( 'jquery', 'wc-checkout' ), self::asset_version( 'assets/js/checkout.js' ), true );
 
 		$ctx = self::context();
 		wp_localize_script(
-			'neat-checkout',
-			'neatCheckout',
+			'asterdino-checkout',
+			'asterdinoCheckout',
 			array(
 				'steps'       => array_keys( $ctx['steps'] ),
 				'shipAddress' => $ctx['ship_address'],
 				'textFromBody' => Style::text_from_body(),
-				'loginTitle'   => __( 'Log in to your account', 'neat-checkout' ),
-				'loginClose'   => __( 'Close login', 'neat-checkout' ),
-				'loginGuest'   => __( 'Continue as guest', 'neat-checkout' ),
+				'loginTitle'   => __( 'Log in to your account', 'asterdino-checkout' ),
+				'loginClose'   => __( 'Close login', 'asterdino-checkout' ),
+				'loginGuest'   => __( 'Continue as guest', 'asterdino-checkout' ),
 				'guestAllowed' => ! WC()->checkout()->is_registration_required(),
 			)
 		);
@@ -185,8 +186,8 @@ final class Checkout {
 	 * @param string $path Path relative to the plugin folder.
 	 */
 	public static function asset_version( string $path ): string {
-		$time = @filemtime( NEATCO_DIR . $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file just means no suffix.
-		return $time ? NEATCO_VERSION . '.' . $time : NEATCO_VERSION;
+		$time = @filemtime( ASTERDINO_CHECKOUT_DIR . $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file just means no suffix.
+		return $time ? ASTERDINO_CHECKOUT_VERSION . '.' . $time : ASTERDINO_CHECKOUT_VERSION;
 	}
 
 	/**
@@ -202,7 +203,7 @@ final class Checkout {
 		$theme_uris = array_unique( array( get_template_directory_uri(), get_stylesheet_directory_uri() ) );
 
 		// Native selects (country/state) look cleaner and are lighter than select2.
-		if ( apply_filters( 'neatco_native_selects', true ) ) {
+		if ( apply_filters( 'asterdino_checkout_native_selects', true ) ) {
 			wp_dequeue_script( 'selectWoo' );
 			wp_dequeue_style( 'select2' );
 		}
@@ -218,7 +219,7 @@ final class Checkout {
 					|| str_contains( $src, 'fonts.googleapis.com' );
 			}
 
-			if ( apply_filters( 'neatco_dequeue_asset', $remove, $handle, 'style' ) ) {
+			if ( apply_filters( 'asterdino_checkout_dequeue_asset', $remove, $handle, 'style' ) ) {
 				wp_dequeue_style( $handle );
 			}
 		}
@@ -228,7 +229,7 @@ final class Checkout {
 		foreach ( (array) $scripts->queue as $handle ) {
 			$src    = isset( $scripts->registered[ $handle ] ) ? (string) $scripts->registered[ $handle ]->src : '';
 			$remove = self::is_theme_src( $src, $theme_uris );
-			if ( apply_filters( 'neatco_dequeue_asset', $remove, $handle, 'script' ) ) {
+			if ( apply_filters( 'asterdino_checkout_dequeue_asset', $remove, $handle, 'script' ) ) {
 				wp_dequeue_script( $handle );
 			}
 		}
@@ -262,11 +263,11 @@ final class Checkout {
 		if ( ! self::is_ours() ) {
 			return $fragments;
 		}
-		$fragments['.neat-summary-items']    = self::capture( 'summary-items' );
-		$fragments['.neat-summary-totals']   = self::capture( 'summary-totals' );
-		$fragments['.neat-shipping-methods'] = self::capture( 'shipping-methods' );
-		$fragments['.neat-toggle-total']     = '<span class="neat-toggle-total">' . wp_kses_post( WC()->cart->get_total() ) . '</span>';
-		$fragments['.neat-fsb-wrap']         = self::capture( 'checkout-fsb' );
+		$fragments['.adc-summary-items']    = self::capture( 'summary-items' );
+		$fragments['.adc-summary-totals']   = self::capture( 'summary-totals' );
+		$fragments['.adc-shipping-methods'] = self::capture( 'shipping-methods' );
+		$fragments['.adc-toggle-total']     = '<span class="adc-toggle-total">' . wp_kses_post( WC()->cart->get_total() ) . '</span>';
+		$fragments['.adc-fsb-wrap']         = self::capture( 'checkout-fsb' );
 		return $fragments;
 	}
 
@@ -279,15 +280,15 @@ final class Checkout {
 	 */
 	public static function posted_data( $data ) {
 		// Terms hidden: mark them accepted, so plugins reading $data['terms'] see a yes.
-		if ( ! empty( $_POST['neatco'] ) && self::hide_terms() && wc_terms_and_conditions_page_id() ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by WooCommerce.
+		if ( Plugin::posted_flag( 'asterdino_checkout' ) && self::hide_terms() && wc_terms_and_conditions_page_id() ) {
 			$data['terms'] = 1;
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce before this filter runs.
-		if ( empty( $_POST['neatco'] ) || ! WC()->cart || ! WC()->cart->needs_shipping_address() ) {
+		if ( ! Plugin::posted_flag( 'asterdino_checkout' ) || ! WC()->cart || ! WC()->cart->needs_shipping_address() ) {
 			return $data;
 		}
-		$same = ! isset( $_POST['neatco_billing_same'] ) || '0' !== sanitize_text_field( wp_unslash( $_POST['neatco_billing_same'] ) );
+		$same = ! isset( $_POST['asterdino_checkout_billing_same'] ) || '0' !== sanitize_text_field( wp_unslash( $_POST['asterdino_checkout_billing_same'] ) );
 		// phpcs:enable
 		if ( ! $same ) {
 			return $data;
@@ -316,9 +317,9 @@ final class Checkout {
 		}
 		$custom = trim( (string) Options::get( 'button_label' ) );
 		if ( '' !== $custom ) {
-			return $custom;
+			return sanitize_text_field( $custom );
 		}
-		return ( WC()->cart && WC()->cart->needs_payment() ) ? __( 'Pay now', 'neat-checkout' ) : __( 'Complete order', 'neat-checkout' );
+		return ( WC()->cart && WC()->cart->needs_payment() ) ? __( 'Pay now', 'asterdino-checkout' ) : __( 'Complete order', 'asterdino-checkout' );
 	}
 
 	/**
@@ -344,7 +345,7 @@ final class Checkout {
 	/**
 	 * Never print WooCommerce's classic billing/shipping form templates on our
 	 * checkout, whichever hook or plugin tries to (some plugins move the shipping
-	 * form onto woocommerce_checkout_billing). Neat Checkout renders these fields
+	 * form onto woocommerce_checkout_billing). Asterdino Checkout renders these fields
 	 * itself; a second copy would duplicate inputs such as shipping_city, and the
 	 * hidden copy's values would win when the order is posted.
 	 *
@@ -354,7 +355,7 @@ final class Checkout {
 	 */
 	public static function block_core_address_forms( $template, $template_name ) {
 		if ( in_array( $template_name, array( 'checkout/form-billing.php', 'checkout/form-shipping.php' ), true ) && self::is_page() ) {
-			return NEATCO_DIR . 'templates/empty.php';
+			return ASTERDINO_CHECKOUT_DIR . 'templates/empty.php';
 		}
 		return $template;
 	}
@@ -392,8 +393,8 @@ final class Checkout {
 	 */
 	public static function body_class( $classes ) {
 		if ( self::is_page() ) {
-			$classes[] = 'neat-checkout-page';
-			$classes[] = 'neat-style-' . Options::style();
+			$classes[] = 'asterdino-checkout-page';
+			$classes[] = 'adc-style-' . Options::style();
 		}
 		return $classes;
 	}
@@ -408,7 +409,7 @@ final class Checkout {
 		$tax  = (float) $rate->get_shipping_tax();
 
 		if ( $cost <= 0 ) {
-			return '<span class="neat-free">' . esc_html__( 'Free', 'neat-checkout' ) . '</span>';
+			return '<span class="adc-free">' . esc_html__( 'Free', 'asterdino-checkout' ) . '</span>';
 		}
 
 		if ( WC()->cart->display_prices_including_tax() ) {
@@ -476,7 +477,7 @@ final class Checkout {
 			}
 		}
 
-		return '<span class="neat-logo-text">' . esc_html( $name ) . '</span>';
+		return '<span class="adc-logo-text">' . esc_html( $name ) . '</span>';
 	}
 
 	/**
@@ -486,7 +487,7 @@ final class Checkout {
 	 * @param array  $args Data.
 	 */
 	public static function part( string $name, array $args = array() ): void {
-		$file = NEATCO_DIR . 'templates/parts/' . sanitize_file_name( $name ) . '.php';
+		$file = ASTERDINO_CHECKOUT_DIR . 'templates/parts/' . sanitize_file_name( $name ) . '.php';
 		if ( is_readable( $file ) ) {
 			include $file;
 		}

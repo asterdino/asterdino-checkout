@@ -1,5 +1,5 @@
 /**
- * Neat Checkout: slide cart.
+ * Asterdino Checkout: slide cart.
  * Contents come from WooCommerce cart fragments, so the drawer stays in sync
  * with add-to-cart buttons, other tabs and the theme's own cart count.
  */
@@ -7,23 +7,23 @@
 	'use strict';
 
 	$( function () {
-		var drawer = document.getElementById( 'neat-drawer' );
+		var drawer = document.getElementById( 'adc-drawer' );
 		if ( ! drawer ) {
 			return;
 		}
 
-		var cfg = window.neatDrawer || {};
+		var cfg = window.asterdinoDrawer || {};
 		var $body = $( document.body );
-		var panel = drawer.querySelector( '.neat-drawer-panel' );
+		var panel = drawer.querySelector( '.adc-drawer-panel' );
 		var lastFocus = null;
 		var busy = false;
 
 		// Theme style on classic themes: use the theme's body colors.
 		if ( cfg.textFromBody ) {
 			var bodyStyle = window.getComputedStyle( document.body );
-			drawer.style.setProperty( '--neat-text', bodyStyle.color );
+			drawer.style.setProperty( '--adc-text', bodyStyle.color );
 			if ( bodyStyle.backgroundColor && bodyStyle.backgroundColor !== 'transparent' && bodyStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' ) {
-				drawer.style.setProperty( '--neat-panel-bg', bodyStyle.backgroundColor );
+				drawer.style.setProperty( '--adc-panel-bg', bodyStyle.backgroundColor );
 			}
 		}
 
@@ -38,11 +38,11 @@
 			lastFocus = document.activeElement;
 			drawer.removeAttribute( 'inert' );
 			drawer.classList.add( 'is-open' );
-			document.documentElement.classList.add( 'neat-drawer-lock' );
+			document.documentElement.classList.add( 'adc-drawer-lock' );
 			window.setTimeout( function () {
 				panel.focus();
 			}, 50 );
-			$body.trigger( 'neat_drawer_opened' );
+			$body.trigger( 'asterdino_drawer_opened' );
 		}
 
 		function close() {
@@ -51,14 +51,14 @@
 			}
 			drawer.classList.remove( 'is-open' );
 			drawer.setAttribute( 'inert', '' );
-			document.documentElement.classList.remove( 'neat-drawer-lock' );
+			document.documentElement.classList.remove( 'adc-drawer-lock' );
 			if ( lastFocus && lastFocus.focus ) {
 				lastFocus.focus();
 			}
-			$body.trigger( 'neat_drawer_closed' );
+			$body.trigger( 'asterdino_drawer_closed' );
 		}
 
-		window.NeatDrawer = { open: open, close: close };
+		window.AsterdinoDrawer = { open: open, close: close };
 
 		function replaceFragments( fragments ) {
 			$.each( fragments, function ( selector, html ) {
@@ -68,7 +68,7 @@
 
 		/* ---------- Opening and closing ---------- */
 
-		$( drawer ).on( 'click', '[data-neat-close]', function ( e ) {
+		$( drawer ).on( 'click', '[data-adc-close]', function ( e ) {
 			e.preventDefault();
 			close();
 		} );
@@ -103,7 +103,7 @@
 		// before theme or block handlers on the same element.
 		document.addEventListener( 'click', function ( e ) {
 			var target = e.target;
-			if ( ! cfg.selector || ! target || ! target.closest || target.closest( '#neat-drawer' ) ) {
+			if ( ! cfg.selector || ! target || ! target.closest || target.closest( '#adc-drawer' ) ) {
 				return;
 			}
 			if ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 ) {
@@ -135,7 +135,7 @@
 
 		// Add to cart from WooCommerce blocks (Store API).
 		document.body.addEventListener( 'wc-blocks_added_to_cart', function ( e ) {
-			if ( e.detail && e.detail.neatco ) {
+			if ( e.detail && e.detail.asterdino_checkout ) {
 				return;
 			}
 			$body.trigger( 'wc_fragment_refresh' );
@@ -159,7 +159,7 @@
 				document.body.dispatchEvent( new CustomEvent( 'wc-blocks_removed_from_cart', {
 					bubbles: true,
 					cancelable: true,
-					detail: { preserveCartData: false, neatco: true }
+					detail: { preserveCartData: false, asterdino_checkout: true }
 				} ) );
 			} catch ( err ) {}
 			try {
@@ -168,11 +168,11 @@
 					store.invalidateResolutionForStore();
 				}
 			} catch ( err ) {}
-			$body.trigger( 'neat_cart_updated' );
+			$body.trigger( 'asterdino_cart_updated' );
 		}
 
 		function update( key, quantity, retried ) {
-			var content = drawer.querySelector( '.neat-drawer-content' );
+			var content = drawer.querySelector( '.adc-drawer-content' );
 			if ( busy || ! content || ! cfg.endpoint ) {
 				return;
 			}
@@ -209,17 +209,17 @@
 				}
 			} ).always( function () {
 				busy = false;
-				var current = drawer.querySelector( '.neat-drawer-content' );
+				var current = drawer.querySelector( '.adc-drawer-content' );
 				if ( current ) {
 					current.classList.remove( 'is-loading' );
 				}
 			} );
 		}
 
-		$( drawer ).on( 'click', '[data-neat-qty]', function ( e ) {
+		$( drawer ).on( 'click', '[data-adc-qty]', function ( e ) {
 			e.preventDefault();
 			var key = $( this ).closest( '[data-key]' ).attr( 'data-key' );
-			var quantity = parseInt( this.getAttribute( 'data-neat-qty' ), 10 );
+			var quantity = parseInt( this.getAttribute( 'data-adc-qty' ), 10 );
 			if ( key && quantity >= 0 ) {
 				update( key, quantity, false );
 			}

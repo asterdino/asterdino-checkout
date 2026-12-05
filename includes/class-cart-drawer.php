@@ -2,10 +2,10 @@
 /**
  * Slide cart drawer.
  *
- * @package NeatCheckout
+ * @package AsterdinoCheckout
  */
 
-namespace NeatCheckout;
+namespace AsterdinoCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ final class Cart_Drawer {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 20 );
 		add_action( 'wp_footer', array( __CLASS__, 'render' ), 5 );
 		add_filter( 'woocommerce_add_to_cart_fragments', array( __CLASS__, 'fragments' ) );
-		add_action( 'wc_ajax_neatco_cart_update', array( __CLASS__, 'ajax_update' ) );
+		add_action( 'wc_ajax_asterdino_checkout_cart_update', array( __CLASS__, 'ajax_update' ) );
 		add_action( 'woocommerce_add_to_cart', array( __CLASS__, 'flag_open' ), 10, 0 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 	}
@@ -33,7 +33,7 @@ final class Cart_Drawer {
 		if ( is_admin() || ! function_exists( 'is_cart' ) || is_cart() || is_checkout() ) {
 			return false;
 		}
-		return (bool) apply_filters( 'neatco_drawer_enabled_for_request', true );
+		return (bool) apply_filters( 'asterdino_checkout_drawer_enabled_for_request', true );
 	}
 
 	/**
@@ -47,7 +47,7 @@ final class Cart_Drawer {
 		return implode(
 			', ',
 			array(
-				'[data-neat-cart]',
+				'[data-adc-cart]',
 				'.site-header-cart .cart-contents',
 				'a.cart-contents',
 				'.wc-block-mini-cart__button',
@@ -64,20 +64,20 @@ final class Cart_Drawer {
 			return;
 		}
 
-		wp_enqueue_style( 'neat-drawer', NEATCO_URL . 'assets/css/cart-drawer.css', array(), Checkout::asset_version( 'assets/css/cart-drawer.css' ) );
-		wp_add_inline_style( 'neat-drawer', Style::inline_css( '.neat-drawer' ) );
+		wp_enqueue_style( 'adc-drawer', ASTERDINO_CHECKOUT_URL . 'assets/css/cart-drawer.css', array(), Checkout::asset_version( 'assets/css/cart-drawer.css' ) );
+		wp_add_inline_style( 'adc-drawer', Style::inline_css( '.adc-drawer' ) );
 
 		// Keeps the drawer in sync with the cart across pages and tabs.
 		if ( wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
 			wp_enqueue_script( 'wc-cart-fragments' );
 		}
 
-		wp_enqueue_script( 'neat-drawer', NEATCO_URL . 'assets/js/cart-drawer.js', array( 'jquery' ), Checkout::asset_version( 'assets/js/cart-drawer.js' ), true );
+		wp_enqueue_script( 'adc-drawer', ASTERDINO_CHECKOUT_URL . 'assets/js/cart-drawer.js', array( 'jquery' ), Checkout::asset_version( 'assets/js/cart-drawer.js' ), true );
 		wp_localize_script(
-			'neat-drawer',
-			'neatDrawer',
+			'adc-drawer',
+			'asterdinoDrawer',
 			array(
-				'endpoint'     => \WC_AJAX::get_endpoint( 'neatco_cart_update' ),
+				'endpoint'     => \WC_AJAX::get_endpoint( 'asterdino_checkout_cart_update' ),
 				'selector'     => self::selector(),
 				'openOnAdd'    => 'yes' === Options::get( 'drawer_open_on_add' ),
 				'textFromBody' => Style::text_from_body(),
@@ -96,7 +96,7 @@ final class Cart_Drawer {
 		if ( 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) || 'yes' !== Options::get( 'drawer_open_on_add' ) ) {
 			return;
 		}
-		WC()->session->set( 'neatco_open_drawer', 1 );
+		WC()->session->set( 'asterdino_checkout_open_drawer', 1 );
 	}
 
 	/**
@@ -104,18 +104,18 @@ final class Cart_Drawer {
 	 */
 	public static function render(): void {
 		$open = false;
-		if ( WC()->session && WC()->session->get( 'neatco_open_drawer' ) ) {
+		if ( WC()->session && WC()->session->get( 'asterdino_checkout_open_drawer' ) ) {
 			$open = true;
-			WC()->session->set( 'neatco_open_drawer', null );
+			WC()->session->set( 'asterdino_checkout_open_drawer', null );
 		}
 
 		if ( ! self::is_active() ) {
 			return;
 		}
 		?>
-		<div id="neat-drawer" class="neat-drawer" inert<?php echo $open ? ' data-open-now' : ''; ?>>
-			<div class="neat-drawer-overlay" data-neat-close></div>
-			<div class="neat-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="neat-drawer-title" tabindex="-1">
+		<div id="adc-drawer" class="adc-drawer" inert<?php echo $open ? ' data-open-now' : ''; ?>>
+			<div class="adc-drawer-overlay" data-adc-close></div>
+			<div class="adc-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="adc-drawer-title" tabindex="-1">
 				<?php Checkout::part( 'cart-drawer' ); ?>
 			</div>
 		</div>
@@ -129,7 +129,7 @@ final class Cart_Drawer {
 	 * @return array
 	 */
 	public static function fragments( $fragments ) {
-		$fragments['.neat-drawer-content'] = Checkout::capture( 'cart-drawer' );
+		$fragments['.adc-drawer-content'] = Checkout::capture( 'cart-drawer' );
 		return $fragments;
 	}
 
@@ -137,12 +137,13 @@ final class Cart_Drawer {
 	 * Change a line's quantity (0 removes it) and return refreshed fragments.
 	 */
 	public static function ajax_update(): void {
-		if ( ! check_ajax_referer( 'neatco-cart', 'security', false ) ) {
+		if ( ! check_ajax_referer( 'asterdino-checkout-cart', 'security', false ) ) {
 			wp_send_json_error( array( 'reason' => 'nonce' ), 403 );
 		}
 
 		$key  = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : ''; // Cart item keys are lowercase hex.
-		$qty  = isset( $_POST['quantity'] ) ? (int) wc_stock_amount( wp_unslash( $_POST['quantity'] ) ) : 0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to int.
+		$qty  = isset( $_POST['quantity'] ) ? absint( wp_unslash( $_POST['quantity'] ) ) : 0;
+		$qty  = (int) wc_stock_amount( $qty );
 		$item = $key ? WC()->cart->get_cart_item( $key ) : array();
 
 		if ( $item ) {
@@ -168,7 +169,7 @@ final class Cart_Drawer {
 	 * Small price-tag icon used next to savings.
 	 */
 	public static function tag_icon(): string {
-		return '<svg class="neat-tag-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12.2V4.5A1.5 1.5 0 0 1 4.5 3h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-7.1 7.1a1.5 1.5 0 0 1-2.1 0Z"/><circle cx="8" cy="8" r="1.4"/></svg>';
+		return '<svg class="adc-tag-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12.2V4.5A1.5 1.5 0 0 1 4.5 3h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-7.1 7.1a1.5 1.5 0 0 1-2.1 0Z"/><circle cx="8" cy="8" r="1.4"/></svg>';
 	}
 
 	/**
@@ -226,11 +227,11 @@ final class Cart_Drawer {
 
 		// Plugins such as Product Bundles replace the cart quantity input with plain
 		// text for child items. Detect that through the standard cart filter.
-		$probe    = '<input class="qty neatco-probe" />';
+		$probe    = '<input class="qty asterdino-checkout-probe" />';
 		$filtered = (string) apply_filters( 'woocommerce_cart_item_quantity', $probe, $cart_item_key, $cart_item );
-		$editable = ! $product->is_sold_individually() && str_contains( $filtered, 'neatco-probe' );
+		$editable = ! $product->is_sold_individually() && str_contains( $filtered, 'asterdino-checkout-probe' );
 
-		$remove_html = (string) apply_filters( 'woocommerce_cart_item_remove_link', '<a href="#" class="remove neatco-probe"></a>', $cart_item_key );
+		$remove_html = (string) apply_filters( 'woocommerce_cart_item_remove_link', '<a href="#" class="remove asterdino-checkout-probe"></a>', $cart_item_key );
 
 		$rules = array(
 			'editable'  => $editable,
@@ -247,7 +248,7 @@ final class Cart_Drawer {
 		 * @param array  $cart_item     Cart item.
 		 * @param string $cart_item_key Cart item key.
 		 */
-		return (array) apply_filters( 'neatco_drawer_qty_rules', $rules, $cart_item, $cart_item_key );
+		return (array) apply_filters( 'asterdino_checkout_drawer_qty_rules', $rules, $cart_item, $cart_item_key );
 	}
 
 	/**
@@ -258,7 +259,7 @@ final class Cart_Drawer {
 	 */
 	public static function body_class( $classes ) {
 		if ( self::is_active() ) {
-			$classes[] = 'neat-drawer-on';
+			$classes[] = 'adc-drawer-on';
 		}
 		return $classes;
 	}

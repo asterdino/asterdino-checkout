@@ -3,7 +3,7 @@
  * Plugin Name:       Asterdino Checkout & Side Cart for WooCommerce
  * Plugin URI:        https://github.com/asterdino/asterdino-checkout
  * Description:       A clean, distraction-free WooCommerce checkout with one-page and multi-step layouts, plus a slide-out side cart.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ASTERDINO_CHECKOUT_VERSION', '1.0.2' );
+define( 'ASTERDINO_CHECKOUT_VERSION', '1.0.3' );
 define( 'ASTERDINO_CHECKOUT_FILE', __FILE__ );
 define( 'ASTERDINO_CHECKOUT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ASTERDINO_CHECKOUT_URL', plugin_dir_url( __FILE__ ) );

@@ -4,7 +4,7 @@ Tags: woocommerce, checkout, side cart, one page checkout, multi-step checkout
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,10 @@ Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.
 10. Settings › Slide cart & icon: slide cart, cart icon (built-in or uploaded) and the free shipping bar.
 
 == Changelog ==
+
+= 1.0.3 =
+* Fix: Stripe card fields are now the same height as the other checkout fields.
+* Fix: removed the browser's default border around payment gateway forms.
 
 = 1.0.2 =
 * Fix: Stripe card form no longer switches to a dark theme when the checkout uses the theme style.

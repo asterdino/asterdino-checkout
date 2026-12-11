@@ -4,7 +4,7 @@ Tags: woocommerce, checkout, side cart, one page checkout, multi-step checkout
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,13 @@ Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.
 10. Settings › Slide cart & icon: slide cart, cart icon (built-in or uploaded) and the free shipping bar.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: checkout fields no longer shrink on Bootstrap-based themes such as Porto.
+* Fix: country and state dropdowns stay clean when another plugin loads select2.
+* Fix: payment methods keep their layout when the theme overrides WooCommerce's payment template.
+* Fix: no Elementor script error on the checkout page.
+* Built-in style now also removes theme CSS that the theme saves in the uploads folder.
 
 = 1.0.0 =
 * First release.

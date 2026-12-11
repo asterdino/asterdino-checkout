@@ -176,6 +176,7 @@ final class Checkout {
 				'loginClose'   => __( 'Close login', 'asterdino-checkout' ),
 				'loginGuest'   => __( 'Continue as guest', 'asterdino-checkout' ),
 				'guestAllowed' => ! WC()->checkout()->is_registration_required(),
+				'nativeSelects' => (bool) apply_filters( 'asterdino_checkout_native_selects', true ),
 			)
 		);
 	}
@@ -201,6 +202,15 @@ final class Checkout {
 
 		$builtin    = 'builtin' === Options::style();
 		$theme_uris = array_unique( array( get_template_directory_uri(), get_stylesheet_directory_uri() ) );
+
+		// Some themes (Porto, for one) write their compiled CSS to uploads/<theme>_styles/.
+		$uploads = wp_get_upload_dir();
+		if ( ! empty( $uploads['baseurl'] ) ) {
+			foreach ( array_unique( array( get_template(), get_stylesheet() ) ) as $slug ) {
+				$theme_uris[] = trailingslashit( $uploads['baseurl'] ) . $slug . '_';
+				$theme_uris[] = trailingslashit( $uploads['baseurl'] ) . $slug . '/';
+			}
+		}
 
 		// Native selects (country/state) look cleaner and are lighter than select2.
 		if ( apply_filters( 'asterdino_checkout_native_selects', true ) ) {
@@ -233,6 +243,51 @@ final class Checkout {
 				wp_dequeue_script( $handle );
 			}
 		}
+
+		if ( doing_action( 'wp_print_footer_scripts' ) ) {
+			self::dequeue_unconfigured_elementor();
+		}
+	}
+
+	/**
+	 * Elementor's frontend.js needs a config that Elementor prints only when it
+	 * renders Elementor content, which this page never does. When another plugin
+	 * pulls the file in as a dependency, the script throws on load, so drop it and
+	 * whatever depends on it. Runs at footer time, after Elementor would have
+	 * added the config.
+	 */
+	private static function dequeue_unconfigured_elementor(): void {
+		$scripts = wp_scripts();
+		if ( ! isset( $scripts->registered['elementor-frontend'] ) || $scripts->get_data( 'elementor-frontend', 'before' ) ) {
+			return;
+		}
+		foreach ( (array) $scripts->queue as $handle ) {
+			$remove = 'elementor-frontend' === $handle || self::depends_on( $scripts, $handle, 'elementor-frontend' );
+			if ( $remove && apply_filters( 'asterdino_checkout_dequeue_asset', true, $handle, 'script' ) ) {
+				wp_dequeue_script( $handle );
+			}
+		}
+	}
+
+	/**
+	 * Whether a registered script depends on another, directly or indirectly.
+	 *
+	 * @param \WP_Scripts $scripts Script registry.
+	 * @param string      $handle  Script to check.
+	 * @param string      $target  Dependency to look for.
+	 * @param array       $seen    Handles already visited.
+	 */
+	private static function depends_on( \WP_Scripts $scripts, string $handle, string $target, array &$seen = array() ): bool {
+		if ( isset( $seen[ $handle ] ) || ! isset( $scripts->registered[ $handle ] ) ) {
+			return false;
+		}
+		$seen[ $handle ] = true;
+		foreach ( (array) $scripts->registered[ $handle ]->deps as $dep ) {
+			if ( $dep === $target || self::depends_on( $scripts, $dep, $target, $seen ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -349,6 +404,9 @@ final class Checkout {
 	 * itself; a second copy would duplicate inputs such as shipping_city, and the
 	 * hidden copy's values would win when the order is posted.
 	 *
+	 * Also uses WooCommerce's core payment, terms and login templates in place of
+	 * theme overrides, since our CSS styles the core markup.
+	 *
 	 * @param string $template      Located template path.
 	 * @param string $template_name Template name, e.g. checkout/form-shipping.php.
 	 * @return string
@@ -356,6 +414,22 @@ final class Checkout {
 	public static function block_core_address_forms( $template, $template_name ) {
 		if ( in_array( $template_name, array( 'checkout/form-billing.php', 'checkout/form-shipping.php' ), true ) && self::is_page() ) {
 			return ASTERDINO_CHECKOUT_DIR . 'templates/empty.php';
+		}
+
+		/*
+		 * Our layout styles WooCommerce's own markup for these parts. Themes such as
+		 * Porto override them with extra headings, utility classes and their own
+		 * free-shipping bar, which breaks the layout, so use the core files here.
+		 */
+		$core_parts = (array) apply_filters(
+			'asterdino_checkout_core_templates',
+			array( 'checkout/payment.php', 'checkout/payment-method.php', 'checkout/terms.php', 'global/form-login.php' )
+		);
+		if ( in_array( $template_name, $core_parts, true ) && self::is_ours() ) {
+			$core = WC()->plugin_path() . '/templates/' . $template_name;
+			if ( is_readable( $core ) ) {
+				return $core;
+			}
 		}
 		return $template;
 	}

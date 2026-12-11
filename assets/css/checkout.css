@@ -176,7 +176,13 @@
 .adc-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .adc-fields + .adc-fields,
 .adc-choice + .adc-fields { margin-top: 12px; }
-.asterdino-checkout .form-row { position: relative; float: none; width: auto; margin: 0; padding: 0; grid-column: 1 / -1; }
+/* display:block: Bootstrap themes (Porto and others) turn .form-row into a flex grid. */
+.asterdino-checkout .form-row { position: relative; display: block; float: none; width: auto; margin: 0; padding: 0; grid-column: 1 / -1; }
+.asterdino-checkout .form-row .woocommerce-input-wrapper { display: block; width: 100%; }
+
+/* Native selects: hide select2 markup if another script still applies it. */
+.asterdino-checkout.adc-native-selects .select2-container { display: none !important; }
+.asterdino-checkout.adc-native-selects select.select2-hidden-accessible { position: static !important; width: 100% !important; height: var(--adc-field-h, 52px) !important; margin: 0 !important; clip: auto !important; overflow: visible !important; white-space: normal !important; border: 1px solid var(--adc-border) !important; }
 .adc-fields .form-row-first,
 .adc-fields .form-row-last { grid-column: span 3; }
 /* City, state and postcode share one row (WooCommerce's address script may add

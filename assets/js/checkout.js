@@ -19,6 +19,9 @@
 		var current = steps[ 0 ];
 
 		root.classList.add( 'adc-js' );
+		if ( cfg.nativeSelects ) {
+			root.classList.add( 'adc-native-selects' );
+		}
 
 		// Theme style on classic themes: use the theme's body text color.
 		if ( cfg.textFromBody ) {
@@ -96,7 +99,40 @@
 				syncField( e.target );
 			}
 		}, true );
-		$body.on( 'country_to_state_changed updated_checkout', syncAll );
+		/*
+		 * Native selects: another plugin may load selectWoo as a dependency, and
+		 * WooCommerce then turns country/state into select2 dropdowns. Undo it so
+		 * the native select (with its floating label) is what shoppers see.
+		 */
+		function unSelect2() {
+			if ( ! cfg.nativeSelects ) {
+				return;
+			}
+			$root.find( 'select' ).each( function () {
+				var $s = $( this );
+				if ( ! $s.data( 'select2' ) ) {
+					return;
+				}
+				try {
+					if ( $.fn.selectWoo ) {
+						$s.selectWoo( 'destroy' );
+					} else if ( $.fn.select2 ) {
+						$s.select2( 'destroy' );
+					}
+				} catch ( err ) {
+					// Leave it; CSS still hides the leftover select2 markup.
+				}
+			} );
+		}
+
+		$body.on( 'country_to_state_changed updated_checkout', function () {
+			// WooCommerce re-applies select2 in its own handler; run after it.
+			window.setTimeout( function () {
+				unSelect2();
+				syncAll();
+			}, 0 );
+		} );
+		unSelect2();
 		syncAll();
 
 		/* ---------- Mobile summary toggle ---------- */

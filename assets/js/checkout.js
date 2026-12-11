@@ -27,6 +27,68 @@
 		if ( cfg.textFromBody ) {
 			root.style.setProperty( '--adc-text', window.getComputedStyle( document.body ).color );
 		}
+		solidColors();
+
+		/**
+		 * Theme style mixes its neutrals from the text color with color-mix(), so
+		 * they compute to translucent color(srgb …) values. Payment gateways that
+		 * copy the page's colors into an iframe (Stripe) can't parse those and
+		 * read the faint tint as dark, then switch to a dark theme. Resolve them
+		 * to plain rgb()/rgba(), blending backgrounds over the page so they are
+		 * opaque.
+		 */
+		function solidColors() {
+			var probe = document.createElement( 'span' );
+			probe.style.display = 'none';
+			root.appendChild( probe );
+			var read = function ( value ) {
+				probe.style.color = '';
+				probe.style.color = value;
+				var c = window.getComputedStyle( probe ).color;
+				var m = c.match( /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+))?\)$/ );
+				if ( m ) {
+					return [ +m[ 1 ] * 255, +m[ 2 ] * 255, +m[ 3 ] * 255, m[ 4 ] === undefined ? 1 : +m[ 4 ] ];
+				}
+				m = c.match( /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/ );
+				if ( ! m ) {
+					return null;
+				}
+				var a = m[ 4 ] === undefined ? 1 : ( /%$/.test( m[ 4 ] ) ? parseFloat( m[ 4 ] ) / 100 : +m[ 4 ] );
+				return [ +m[ 1 ], +m[ 2 ], +m[ 3 ], a ];
+			};
+			var css = function ( c, opaque ) {
+				var rgb = c.slice( 0, 3 ).map( Math.round ).join( ',' );
+				return opaque || c[ 3 ] >= 1 ? 'rgb(' + rgb + ')' : 'rgba(' + rgb + ',' + c[ 3 ] + ')';
+			};
+			// The page color behind the checkout.
+			var page = [ 255, 255, 255, 1 ];
+			for ( var el = root; el && el.nodeType === 1; el = el.parentElement ) {
+				var bg = read( window.getComputedStyle( el ).backgroundColor );
+				if ( bg && bg[ 3 ] >= 1 ) {
+					page = bg;
+					break;
+				}
+			}
+			var style = window.getComputedStyle( root );
+			[ '--adc-summary-bg', '--adc-panel-bg', '--adc-field-bg', '--adc-bg', '--adc-muted', '--adc-border' ].forEach( function ( name ) {
+				var raw = style.getPropertyValue( name ).trim();
+				if ( ! raw || raw.indexOf( 'color-mix' ) === -1 ) {
+					return;
+				}
+				var c = read( 'var(' + name + ')' );
+				if ( ! c ) {
+					return;
+				}
+				var isBg = /bg$/.test( name );
+				if ( isBg && c[ 3 ] > 0 && c[ 3 ] < 1 ) {
+					c = [ 0, 1, 2 ].map( function ( i ) {
+						return c[ i ] * c[ 3 ] + page[ i ] * ( 1 - c[ 3 ] );
+					} ).concat( 1 );
+				}
+				root.style.setProperty( name, css( c, isBg && c[ 3 ] > 0 ) );
+			} );
+			root.removeChild( probe );
+		}
 
 		/* ---------- Login form ---------- */
 

@@ -31,6 +31,8 @@ $asterdino_checkout_args = Checkout::context();
 <body <?php body_class( 'adc-body' ); ?>>
 <?php wp_body_open(); ?>
 <div class="asterdino-checkout woocommerce" data-layout="<?php echo esc_attr( $asterdino_checkout_args['layout'] ); ?>">
+	<?php // Hidden style sample: Stripe copies its label and text style from the first ".form-row label" on the page. ?>
+	<p class="form-row adc-gateway-style" aria-hidden="true"><label>&nbsp;</label></p>
 	<?php Checkout::part( 'header', $asterdino_checkout_args ); ?>
 	<div class="adc-grid">
 

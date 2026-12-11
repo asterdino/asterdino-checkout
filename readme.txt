@@ -4,7 +4,7 @@ Tags: woocommerce, checkout, side cart, one page checkout, multi-step checkout
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,9 @@ Yes. Untick "Enable" in WooCommerce › Settings › Checkout Style.
 10. Settings › Slide cart & icon: slide cart, cart icon (built-in or uploaded) and the free shipping bar.
 
 == Changelog ==
+
+= 1.0.4 =
+* Fix: Stripe card field labels now use a regular weight-500 label placed just above each field.
 
 = 1.0.3 =
 * Fix: Stripe card fields are now the same height as the other checkout fields.
